@@ -1,5 +1,11 @@
-import Overview from "@/components/dashboard/Overview/Overview";
+"use client";
+
+import Questions from "@/components/dashboard/Questions/Questions";
 
 export default function QuestionsPage() {
-    return <>Questions</>;
+  return (
+    <div className="p-6 space-y-6">
+      <Questions />
+    </div>
+  );
 }
