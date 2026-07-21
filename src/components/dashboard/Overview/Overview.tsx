@@ -1,15 +1,8 @@
 "use client";
 
-import {
-  UserOutlined,
-  CalendarOutlined,
-  ScheduleOutlined,
-} from "@ant-design/icons";
-import { useGetAdminStatesQuery } from "@/redux/features/admin/adminApi";
 import OverviewCards from "./OverviewCards";
 
 export default function Overview() {
-  const { data } = useGetAdminStatesQuery({})
 
   return (
     <div className="p-6 space-y-8">
