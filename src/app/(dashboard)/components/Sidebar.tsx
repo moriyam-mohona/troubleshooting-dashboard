@@ -4,42 +4,33 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  SettingOutlined,
-  LogoutOutlined,
-  UserOutlined,
-  DashboardOutlined,
-  TeamOutlined,
-  CalendarOutlined,
-  MessageOutlined,
-} from "@ant-design/icons";
+import { MdDashboard } from "react-icons/md";
+import { TbCategoryMinus, TbDeviceIpadHorizontalQuestion } from "react-icons/tb";
+import { LuUsers } from "react-icons/lu";
+
 import { Tooltip } from "antd";
+import { LogoutOutlined, SettingOutlined } from "@ant-design/icons";
 
 export const sidebarItems = [
   {
     label: "Overview",
     href: "/admin/overview",
-    icon: <DashboardOutlined />,
+    icon: <MdDashboard />,
   },
   {
-    label: "My Clients",
-    href: "/admin/user",
-    icon: <TeamOutlined />,
+    label: "Category",
+    href: "/admin/category",
+    icon: <TbCategoryMinus />,
   },
   {
-    label: "Schedule & Session",
-    href: "/admin/schedule",
-    icon: <CalendarOutlined />,
+    label: "Question Inbox",
+    href: "/admin/questions",
+    icon: <TbDeviceIpadHorizontalQuestion />,
   },
   {
-    label: "Message",
-    href: "/admin/message",
-    icon: <MessageOutlined />,
-  },
-  {
-    label: "My Profile",
-    href: "/admin/my-profile",
-    icon: <UserOutlined />,
+    label: "Users",
+    href: "/admin/users",
+    icon: <LuUsers />,
   },
   {
     label: "Settings",
@@ -94,7 +85,7 @@ export default function Sidebar({ collapsed }: { collapsed: boolean }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex items-center gap-3 rounded-[10px] text-lg font-medium no-underline transition-all duration-200 ${collapsed ? "justify-center p-3" : "px-4 py-1.5"
+                className={`relative flex items-center gap-3 rounded-[10px] text-lg font-medium no-underline transition-all duration-200 ${collapsed ? "justify-center p-3" : "px-4 py-2.5"
                   } ${isActive ? "bg-[#3E609E]/30! border border-white/40 text-white!" : "text-slate-300! hover:bg-white/10 hover:text-white!"}`}
                 style={{
                   boxShadow: isActive ? "0 4px 12px rgba(30, 14, 119, 0.3)" : "none",
