@@ -74,14 +74,19 @@ export default function Sidebar({ collapsed }: { collapsed: boolean }) {
   const pathname = usePathname();
 
   return (
-    <div className="bg-[#F3FAFF] flex flex-col h-full overflow-hidden">
+    <div
+      className="flex flex-col h-full overflow-hidden"
+      style={{
+        background: "linear-gradient(180deg, #162238 50%, #3E609E 100%)",
+      }}
+    >
       <div
         className={`shrink-0 ${collapsed ? "p-4 flex justify-center items-center" : "py-6 flex justify-center items-center"}`}
       >
         <Logo collapsed={collapsed} />
       </div>
       <nav className="flex-1 overflow-y-auto p-2 flex flex-col gap-2">
-        <div className="bg-[#EAF6EC] h-full flex flex-col p-3 rounded-xl border border-slate-200 mb-2">
+        <div className="h-full flex flex-col p-3 rounded-xl  mb-2">
           {sidebarItems.map((item) => {
             const isActive =
               pathname === item.href || pathname.startsWith(item.href + "/");
@@ -89,17 +94,14 @@ export default function Sidebar({ collapsed }: { collapsed: boolean }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex items-center gap-3 rounded-[10px] text-lg font-medium no-underline transition-all duration-200 ${collapsed ? "justify-center p-3" : "px-4 py-1"
-                  } ${isActive ? "bg-primary! text-white!" : "text-slate-600! hover:bg-slate-100 hover:text-slate-900!"}`}
+                className={`relative flex items-center gap-3 rounded-[10px] text-lg font-medium no-underline transition-all duration-200 ${collapsed ? "justify-center p-3" : "px-4 py-1.5"
+                  } ${isActive ? "bg-[#3E609E]/30! border border-white/40 text-white!" : "text-slate-300! hover:bg-white/10 hover:text-white!"}`}
                 style={{
-                  background: isActive
-                    ? "rgba(27, 119, 43, 0.08)"
-                    : "transparent",
-                  boxShadow: isActive ? "0 2px 8px rgba(27, 119, 43, 0.1)" : "none",
+                  boxShadow: isActive ? "0 4px 12px rgba(30, 14, 119, 0.3)" : "none",
                 }}
               >
                 <span
-                  className={`text-[1.2rem] shrink-0 ${isActive ? "text-white!" : "text-slate-500!"}`}
+                  className={`text-[1.2rem] shrink-0 ${isActive ? "text-white!" : "text-slate-400!"}`}
                 >
                   {item.icon}
                 </span>

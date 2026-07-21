@@ -26,23 +26,23 @@ export default function UpdatePassword() {
 
   const setField =
     (field: keyof ChangePasswordValues) =>
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const nextValue = event.target.value;
+      (event: React.ChangeEvent<HTMLInputElement>) => {
+        const nextValue = event.target.value;
 
-      setValues((current) => ({ ...current, [field]: nextValue }));
+        setValues((current) => ({ ...current, [field]: nextValue }));
 
-      if (errors[field]) {
-        setErrors((current) => ({ ...current, [field]: undefined }));
-      }
+        if (errors[field]) {
+          setErrors((current) => ({ ...current, [field]: undefined }));
+        }
 
-      if (field === "newPassword" || field === "confirmPassword") {
-        setErrors((current) => ({
-          ...current,
-          newPassword: undefined,
-          confirmPassword: undefined,
-        }));
-      }
-    };
+        if (field === "newPassword" || field === "confirmPassword") {
+          setErrors((current) => ({
+            ...current,
+            newPassword: undefined,
+            confirmPassword: undefined,
+          }));
+        }
+      };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -180,7 +180,7 @@ export default function UpdatePassword() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full h-12 bg-button-gradient border-none rounded-xl text-[15px] font-semibold shadow-md mt-4 cursor-pointer transition-all duration-200 hover:bg-[#1a1a2e] hover:shadow-lg disabled:opacity-75 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-60 h-12 bg-button-gradient border-none rounded-xl text-[15px] font-semibold shadow-md mt-4 cursor-pointer transition-all duration-200 hover:bg-[#1a1a2e] hover:shadow-lg disabled:opacity-75 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {isLoading ? (
             <>
