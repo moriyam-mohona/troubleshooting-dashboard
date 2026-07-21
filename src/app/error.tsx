@@ -31,7 +31,7 @@ export default function GlobalError({
               Try again
             </button>
             <Link
-              href="/"
+              href="/admin/overview"
               className="px-6 py-3 rounded-xl font-semibold border border-white/10 bg-white/5 hover:bg-white/8 transition-colors"
             >
               Go home
