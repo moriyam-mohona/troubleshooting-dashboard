@@ -206,12 +206,12 @@ export default function VerifyCodeForm() {
                   borderColor: hasError
                     ? "#f87171"
                     : digit
-                      ? "#2686C3"
-                      : "rgba(38, 134, 195, 0.18)",
+                      ? "#1B772B"
+                      : "rgba(27, 119, 43, 0.18)",
                   boxShadow: hasError
                     ? "0 0 0 3px rgba(239,68,68,0.10)"
                     : digit
-                      ? "0 0 0 3px rgba(38, 134, 195,0.10)"
+                      ? "0 0 0 3px rgba(27, 119, 43, 0.10)"
                       : "none",
                 }}
               />

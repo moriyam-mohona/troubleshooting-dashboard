@@ -10,7 +10,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 const base =
   "w-full h-12 px-4 rounded-xl bg-[var(--bg-surface)] text-base text-[var(--text-dark)] placeholder:text-slate-400 outline-none transition-all duration-200 border";
-const okCls = `${base} border-slate-200 focus:border-[#2686C3] focus:shadow-[0_0_0_3px_rgba(38,134,195,0.15)]`;
+const okCls = `${base} border-slate-200 focus:border-[#1B772B] focus:shadow-[0_0_0_3px_rgba(27,119,43,0.15)]`;
 const errCls = `${base} border-red-400 focus:border-red-400 focus:shadow-[0_0_0_3px_rgba(239,68,68,0.10)]`;
 
 export default function Input({

@@ -50,7 +50,7 @@ export default function Preloader() {
       {/* Pulsing glow rings */}
       <div className="relative flex items-center justify-center mb-6">
         <div
-          className="absolute rounded-full border border-[rgba(38,134,195,0.08)]"
+          className="absolute rounded-full border border-[rgba(27,119,43,0.08)]"
           style={{
             width: 180,
             height: 180,
@@ -58,7 +58,7 @@ export default function Preloader() {
           }}
         />
         <div
-          className="absolute rounded-full border border-[rgba(38,134,195,0.04)]"
+          className="absolute rounded-full border border-[rgba(27,119,43,0.04)]"
           style={{
             width: 140,
             height: 140,
@@ -85,7 +85,7 @@ export default function Preloader() {
             key={i}
             className="w-2 h-2 rounded-full"
             style={{
-              background: "linear-gradient(180deg, #2686C3, #1c689b)",
+              background: "linear-gradient(180deg, #1B772B, #13531E)",
               animation: `preloaderDot 0.9s ease-in-out ${i * 0.18}s infinite`,
             }}
           />

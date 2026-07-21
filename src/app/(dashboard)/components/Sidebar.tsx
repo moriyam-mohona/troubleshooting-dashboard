@@ -81,7 +81,7 @@ export default function Sidebar({ collapsed }: { collapsed: boolean }) {
         <Logo collapsed={collapsed} />
       </div>
       <nav className="flex-1 overflow-y-auto p-2 flex flex-col gap-2">
-        <div className="bg-[#E4F5FF] h-full flex flex-col p-3 rounded-xl border border-slate-200 mb-2">
+        <div className="bg-[#EAF6EC] h-full flex flex-col p-3 rounded-xl border border-slate-200 mb-2">
           {sidebarItems.map((item) => {
             const isActive =
               pathname === item.href || pathname.startsWith(item.href + "/");
@@ -93,9 +93,9 @@ export default function Sidebar({ collapsed }: { collapsed: boolean }) {
                   } ${isActive ? "bg-primary! text-white!" : "text-slate-600! hover:bg-slate-100 hover:text-slate-900!"}`}
                 style={{
                   background: isActive
-                    ? "rgba(38, 134, 195, 0.08)"
+                    ? "rgba(27, 119, 43, 0.08)"
                     : "transparent",
-                  boxShadow: isActive ? "0 2px 8px rgba(38, 134, 195, 0.1)" : "none",
+                  boxShadow: isActive ? "0 2px 8px rgba(27, 119, 43, 0.1)" : "none",
                 }}
               >
                 <span

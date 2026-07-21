@@ -18,7 +18,7 @@ const OG_IMAGE = `${SITE_URL}/logo.png`;
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#2686C3",
+  themeColor: "#1B772B",
 };
 
 export const metadata: Metadata = {

@@ -18,12 +18,12 @@ body * {
 }
 
 @theme {
-  --color-primary: #2686C3;
-  --color-primary-dark: #1c689b;
-  --color-primary-light: #4fa8e2;
-  --color-secondary: #e2e8f0;
-  --color-secondary-dark: #cbd5e1;
-  --color-secondary-light: #f1f5f9;
+  --color-primary: #1B772B;
+  --color-primary-dark: #13531E;
+  --color-primary-light: #2BB143;
+  --color-secondary: #E8771A;
+  --color-secondary-dark: #C25E0B;
+  --color-secondary-light: #F7A156;
   --font-sans: Arial, Helvetica, sans-serif;
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
@@ -106,8 +106,8 @@ textarea {
 .ant-picker-focused,
 input:focus,
 textarea:focus {
-  border-color: #2686C3 !important;
-  box-shadow: 0 0 0 2px rgba(38, 134, 195, 0.1) !important;
+  border-color: #1B772B !important;
+  box-shadow: 0 0 0 2px rgba(27, 119, 43, 0.1) !important;
 }
 
 .ant-input-affix-wrapper:hover,
@@ -116,7 +116,7 @@ textarea:focus {
 .ant-picker:hover,
 input:hover,
 textarea:hover {
-  border-color: #4fa8e2 !important;
+  border-color: #2BB143 !important;
 }
 
 .ant-input-prefix,
@@ -162,12 +162,12 @@ textarea:hover {
 }
 
 .ant-select-focused .ant-select-selector {
-  border-color: #2686C3 !important;
-  box-shadow: 0 0 0 2px rgba(38, 134, 195, 0.1) !important;
+  border-color: #1B772B !important;
+  box-shadow: 0 0 0 2px rgba(27, 119, 43, 0.1) !important;
 }
 
 .ant-select:not(.ant-select-disabled):hover .ant-select-selector {
-  border-color: #4fa8e2 !important;
+  border-color: #2BB143 !important;
 }
 
 .ant-select-disabled .ant-select-selector {
@@ -197,24 +197,24 @@ textarea:hover {
 }
 
 .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
-  background-color: rgba(38, 134, 195, 0.06) !important;
+  background-color: rgba(27, 119, 43, 0.06) !important;
   color: #1e293b !important;
 }
 
 .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
-  background-color: rgba(38, 134, 195, 0.12) !important;
-  color: #2686C3 !important;
+  background-color: rgba(27, 119, 43, 0.12) !important;
+  color: #1B772B !important;
   font-weight: 500 !important;
 }
 
 .ant-select-item-option-selected:not(.ant-select-item-option-disabled) .ant-select-item-option-content,
 .ant-select-item-option-selected:not(.ant-select-item-option-disabled) .ant-select-item-option-state {
-  color: #2686C3 !important;
+  color: #1B772B !important;
 }
 
 /* ===== CSS Variables ===== */
 :root {
-  --primary-color: #2686C3;
+  --primary-color: #1B772B;
   --text-dark: #1e293b;
   --navbar-height: 72px;
   --sidebar-width: 260px;
@@ -244,17 +244,17 @@ textarea:hover {
 
 /* ===== Theme Utilities ===== */
 .bg-primary-gradient {
-  background: linear-gradient(180deg, var(--primary-color) 0%, #1c689b 100%);
+  background: linear-gradient(180deg, var(--primary-color) 0%, #13531E 100%);
 }
 
 .bg-button-gradient {
-  background: linear-gradient(180deg, #2686C3 0%, #1c689b 100%);
+  background: linear-gradient(180deg, #1B772B 0%, #13531E 100%);
   color: #ffffff;
   font-weight: 700;
 }
 
 .text-gradient {
-  background: linear-gradient(180deg, var(--primary-color) 0%, #1c689b 100%);
+  background: linear-gradient(180deg, var(--primary-color) 0%, #13531E 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
