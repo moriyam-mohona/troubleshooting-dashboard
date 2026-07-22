@@ -1,0 +1,113 @@
+export interface Diagnosis {
+    whatsHappening: string;
+    recommendedFix: string;
+}
+
+export interface TreeBranch {
+    id: string;
+    label: "Yes" | "No";
+    childQuestions: TreeNode[];
+    hasDiagnosis?: boolean;
+    diagnosis?: Diagnosis;
+}
+
+export interface TreeNode {
+    id: string;
+    questionText: string;
+    selectedOption: "Yes" | "No";
+    yesBranch: TreeBranch;
+    noBranch: TreeBranch;
+}
+
+export interface CategoryItem {
+    id: string;
+    name: string;
+    subtitle: string;
+    subcategories: string[];
+}
+
+export const INITIAL_CATEGORIES: CategoryItem[] = [
+    {
+        id: "cat-1",
+        name: "Tank Monitors",
+        subtitle: "Veeder-Root,Legacy,Console",
+        subcategories: ["Probe Out Alarm", "Console Sensor Error", "High Level Warning"],
+    },
+    {
+        id: "cat-2",
+        name: "Dispenser & Pumps",
+        subtitle: "Gilbarco, Wayne, Bennett",
+        subcategories: ["No Flow / Slow Flow", "Display Fault", "Nozzle Sensor Error"],
+    },
+    {
+        id: "cat-3",
+        name: "POS & Card Readers",
+        subtitle: "Verifone, NCR, Passport",
+        subcategories: ["Pinpad Offline", "Receipt Printer Error", "Network Timeout"],
+    },
+    {
+        id: "cat-4",
+        name: "Leak Detection",
+        subtitle: "TLS-350, TLS-450PLUS",
+        subcategories: ["Line Leak Test Failed", "Sump Sensor Warning"],
+    },
+    {
+        id: "cat-5",
+        name: "Submersible Turbines",
+        subtitle: "Red Jacket, FE Petro",
+        subcategories: ["PMP Motor Overload", "Relay Tripped"],
+    },
+];
+
+export const INITIAL_TREE_QUESTIONS: Record<string, TreeNode[]> = {
+    "cat-1_Probe Out Alarm": [
+        {
+            id: "q-101",
+            questionText: "Is the console displaying probe power fault or open loop alarm?",
+            selectedOption: "Yes",
+            yesBranch: {
+                id: "b-yes-101",
+                label: "Yes",
+                childQuestions: [
+                    {
+                        id: "q-102",
+                        questionText: "Did checking wire connections fix the probe status?",
+                        selectedOption: "No",
+                        yesBranch: {
+                            id: "b-yes-102",
+                            label: "Yes",
+                            childQuestions: [],
+                            hasDiagnosis: true,
+                            diagnosis: {
+                                whatsHappening: "Loose wiring connection at probe junction box.",
+                                recommendedFix: "Tighten terminal screws and re-seat probe cable connector.",
+                            },
+                        },
+                        noBranch: {
+                            id: "b-no-102",
+                            label: "No",
+                            childQuestions: [],
+                            hasDiagnosis: true,
+                            diagnosis: {
+                                whatsHappening: "Faulty probe sensing element or defective PCB channel.",
+                                recommendedFix: "Replace TLS probe sensor module and recalibrate tank length.",
+                            },
+                        },
+                    },
+                ],
+                hasDiagnosis: false,
+                diagnosis: { whatsHappening: "", recommendedFix: "" },
+            },
+            noBranch: {
+                id: "b-no-101",
+                label: "No",
+                childQuestions: [],
+                hasDiagnosis: true,
+                diagnosis: {
+                    whatsHappening: "Probe configuration mismatch in tank setup system.",
+                    recommendedFix: "Open tank setup menu and re-assign probe channel settings.",
+                },
+            },
+        },
+    ],
+};
