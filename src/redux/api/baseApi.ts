@@ -59,14 +59,15 @@ const baseQueryWithRefreshToken: BaseQueryFn<
 
       // 🌐 Try refreshing token
       const res = await fetch(
+        // `${process.env.NEXT_PUBLIC_API_URL ?? ""}/auth/refresh-token`,
         `${process.env.NEXT_PUBLIC_API_URL ?? ""}/auth/refresh-token`,
         {
           method: "POST",
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
-            authorization: `${refreshToken}`,
           },
+          body: JSON.stringify({ refreshToken }), // Send in body as backend expect
         },
       );
 
@@ -74,13 +75,16 @@ const baseQueryWithRefreshToken: BaseQueryFn<
 
       if (data?.success) {
         const user = state?.auth?.user ?? null;
+        const newAccessToken = data?.data?.accessToken ?? "";
+        const newRefreshToken = data?.data?.refreshToken ?? refreshToken;
+
 
         // 🎯 Update Redux with new token but keep user intact
         api.dispatch(
           setUser({
             user,
-            access_token: data?.data?.accessToken ?? "",
-            refresh_token: refreshToken,
+            access_token: newAccessToken,
+            refresh_token: newRefreshToken,
           }),
         );
 

@@ -14,6 +14,8 @@ const decodeTokenExpiration = (token: string): number => {
   }
 };
 
+const MAX_TIMEOUT_MS = 2147483647; // 32-bit signed int max (~24.8 days)
+
 export const useRefreshTokenExpirationMonitor = () => {
   const dispatch = useDispatch();
   const router = useRouter();
@@ -28,35 +30,45 @@ export const useRefreshTokenExpirationMonitor = () => {
       return;
     }
 
-    const expirationTime = decodeTokenExpiration(refreshToken);
-    const now = Date.now();
-    const timeUntilExpiration = expirationTime - now
+    const scheduleTimeout = () => {
+      const expirationTime = decodeTokenExpiration(refreshToken);
+      const now = Date.now();
+      const timeUntilExpiration = expirationTime - now;
 
-    // If already expired, logout immediately
-    if (timeUntilExpiration <= 0) {
-      console.error("❌ Refresh token is already expired!");
-      dispatch(logout());
-      Swal.fire({
-        icon: "warning",
-        title: "Session Expired",
-        text: "Your session has expired. Please login again.",
-      });
-      router.push("/");
-      return;
-    }
+      // If already expired, logout immediately
+      if (timeUntilExpiration <= 0) {
+        console.error("❌ Refresh token is already expired!");
+        dispatch(logout());
+        Swal.fire({
+          icon: "warning",
+          title: "Session Expired",
+          text: "Your session has expired. Please login again.",
+        });
+        router.push("/");
+        return;
+      }
 
-    // Set timer to logout when refresh token actually expires
-    timerRef.current = setTimeout(() => {
-      console.error("⏰ Refresh token expired, logging out...");
-      dispatch(logout());
-      Swal.fire({
-        icon: "warning",
-        title: "Session Expired",
-        text: "Your session has expired. Please login again.",
-      });
-      router.push("/");
-    }, timeUntilExpiration);
+      // Safe delay capped at MAX_TIMEOUT_MS to prevent 32-bit overflow
+      const delay = Math.min(timeUntilExpiration, MAX_TIMEOUT_MS);
 
+      timerRef.current = setTimeout(() => {
+        if (Date.now() >= expirationTime) {
+          console.error("⏰ Refresh token expired, logging out...");
+          dispatch(logout());
+          Swal.fire({
+            icon: "warning",
+            title: "Refresh Token Session Expired",
+            text: "Your session has expired. Please login again.",
+          });
+          router.push("/");
+        } else {
+          // Timer fired after 24.8 days but token isn't expired yet, schedule remaining duration
+          scheduleTimeout();
+        }
+      }, delay);
+    };
+
+    scheduleTimeout();
 
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
