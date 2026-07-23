@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { FiChevronDown, FiEdit3, FiTrash2, FiSave, FiPlus } from "react-icons/fi";
 import { CategoryItem, TreeNode } from "./types";
 import QuestionCard from "./QuestionCard";

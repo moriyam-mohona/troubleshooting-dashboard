@@ -324,23 +324,19 @@ export default function CategoryManager() {
             ...prev,
             [treeKey]: updateNodeInTree(prev[treeKey] || [], questionId, (node) => {
                 const subQ = createEmptyQuestion();
-                if (branch === "Yes") {
-                    return {
-                        ...node,
-                        yesBranch: {
-                            ...node.yesBranch,
-                            childQuestions: [...node.yesBranch.childQuestions, subQ],
-                        },
-                    };
-                } else {
-                    return {
-                        ...node,
-                        noBranch: {
-                            ...node.noBranch,
-                            childQuestions: [...node.noBranch.childQuestions, subQ],
-                        },
-                    };
-                }
+                const targetBranch = branch === "Yes" ? node.yesBranch : node.noBranch;
+                if (targetBranch.childQuestions.length > 0) return node;
+
+                const updatedBranch = {
+                    ...targetBranch,
+                    hasDiagnosis: false,
+                    diagnosis: { whatsHappening: "", recommendedFix: "" },
+                    childQuestions: [subQ],
+                };
+
+                return branch === "Yes"
+                    ? { ...node, yesBranch: updatedBranch }
+                    : { ...node, noBranch: updatedBranch };
             }),
         }));
         Swal.fire({
@@ -358,21 +354,29 @@ export default function CategoryManager() {
         setTreeQuestions((prev) => ({
             ...prev,
             [treeKey]: updateNodeInTree(prev[treeKey] || [], questionId, (node) => {
+                const targetBranch = branch === "Yes" ? node.yesBranch : node.noBranch;
+                const willHaveDiagnosis = !targetBranch.hasDiagnosis;
+
+                const updatedBranch = {
+                    ...targetBranch,
+                    hasDiagnosis: willHaveDiagnosis,
+                    // If turning diagnosis ON, enforce mutual exclusivity by clearing child questions
+                    childQuestions: willHaveDiagnosis ? [] : targetBranch.childQuestions,
+                    // Reset diagnosis fields if turning OFF
+                    diagnosis: willHaveDiagnosis
+                        ? targetBranch.diagnosis || { whatsHappening: "", recommendedFix: "" }
+                        : { whatsHappening: "", recommendedFix: "" },
+                };
+
                 if (branch === "Yes") {
                     return {
                         ...node,
-                        yesBranch: {
-                            ...node.yesBranch,
-                            hasDiagnosis: !node.yesBranch.hasDiagnosis,
-                        },
+                        yesBranch: updatedBranch,
                     };
                 } else {
                     return {
                         ...node,
-                        noBranch: {
-                            ...node.noBranch,
-                            hasDiagnosis: !node.noBranch.hasDiagnosis,
-                        },
+                        noBranch: updatedBranch,
                     };
                 }
             }),
