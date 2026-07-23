@@ -4,6 +4,11 @@ import React from "react";
 import { Modal } from "antd";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
 
+export interface FormSubcategoryItem {
+    id?: string;
+    title: string;
+}
+
 interface CategoryModalProps {
     isOpen: boolean;
     editingCategoryId: string | null;
@@ -11,7 +16,7 @@ interface CategoryModalProps {
     setFormCategoryName: (val: string) => void;
     formCategorySubtitle: string;
     setFormCategorySubtitle: (val: string) => void;
-    formSubcategories: string[];
+    formSubcategories: (string | FormSubcategoryItem)[];
     onClose: () => void;
     onAddSubcategoryInput: () => void;
     onSubcategoryInputChange: (index: number, val: string) => void;
@@ -99,29 +104,32 @@ export default function CategoryModal({
                         Sub Category *
                     </label>
                     <div className="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
-                        {formSubcategories.map((sub, idx) => (
-                            <div key={idx} className="flex items-center gap-2">
-                                <input
-                                    type="text"
-                                    placeholder="e.g. Probe Out Alarm"
-                                    value={sub}
-                                    onChange={(e) =>
-                                        onSubcategoryInputChange(idx, e.target.value)
-                                    }
-                                    className="flex-1 bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#15803d]"
-                                />
-                                {formSubcategories.length > 1 && (
-                                    <button
-                                        type="button"
-                                        onClick={() => onRemoveSubcategoryInput(idx)}
-                                        className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded-lg transition cursor-pointer"
-                                        title="Remove Subcategory"
-                                    >
-                                        <FiTrash2 className="text-base" />
-                                    </button>
-                                )}
-                            </div>
-                        ))}
+                        {formSubcategories.map((sub, idx) => {
+                            const val = typeof sub === "string" ? sub : sub?.title || "";
+                            return (
+                                <div key={idx} className="flex items-center gap-2">
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. Probe Out Alarm"
+                                        value={val}
+                                        onChange={(e) =>
+                                            onSubcategoryInputChange(idx, e.target.value)
+                                        }
+                                        className="flex-1 bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#15803d]"
+                                    />
+                                    {formSubcategories.length > 1 && (
+                                        <button
+                                            type="button"
+                                            onClick={() => onRemoveSubcategoryInput(idx)}
+                                            className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded-lg transition cursor-pointer"
+                                            title="Remove Subcategory"
+                                        >
+                                            <FiTrash2 className="text-base" />
+                                        </button>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
                     <button
                         type="button"

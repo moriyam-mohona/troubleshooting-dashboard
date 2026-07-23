@@ -2,6 +2,7 @@
 
 import React from "react";
 import { FiSearch, FiPlus, FiChevronRight } from "react-icons/fi";
+import { Spin } from "antd";
 import { CategoryItem } from "./types";
 import CategoryModal from "./CategoryModal";
 
@@ -17,13 +18,14 @@ interface CategorySidebarProps {
     setFormCategoryName: (val: string) => void;
     formCategorySubtitle: string;
     setFormCategorySubtitle: (val: string) => void;
-    formSubcategories: string[];
+    formSubcategories: any[];
     onOpenNewCategory: () => void;
     onCloseCategoryForm: () => void;
     onAddSubcategoryInput: () => void;
     onSubcategoryInputChange: (index: number, val: string) => void;
     onRemoveSubcategoryInput: (index: number) => void;
     onSaveCategory: () => void;
+    isLoading?: boolean;
 }
 
 export default function CategorySidebar({
@@ -45,6 +47,7 @@ export default function CategorySidebar({
     onSubcategoryInputChange,
     onRemoveSubcategoryInput,
     onSaveCategory,
+    isLoading = false,
 }: CategorySidebarProps) {
     const filteredCategories = categories.filter(
         (cat) =>
@@ -83,8 +86,12 @@ export default function CategorySidebar({
 
                 {/* Fixed Height Scrollable Categories List */}
                 <div className="max-h-[420px] overflow-y-auto pr-1 space-y-3 custom-scrollbar">
-                    {filteredCategories.length === 0 ? (
-                        <div className="text-center py-6 text-xs text-gray-400">
+                    {isLoading ? (
+                        <div className="text-center py-10">
+                            <Spin size="small" />
+                        </div>
+                    ) : filteredCategories.length === 0 ? (
+                        <div className="text-center py-6 t ext-xs text-gray-400">
                             No categories found.
                         </div>
                     ) : (

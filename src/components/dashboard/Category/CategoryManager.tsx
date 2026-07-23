@@ -1,7 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Swal from "sweetalert2";
+import {
+    useGetAllCategoriesQuery,
+    useGetSingleCategoryDetailsQuery,
+    useCreateCategoryMutation,
+    useUpdateCategoryMutation,
+    useDeleteCategoryMutation,
+} from "@/redux/features/categories/categoriesApi";
+import { useDebounce } from "@/hooks/useDebounce";
 import {
     CategoryItem,
     TreeNode,
@@ -78,31 +86,132 @@ function deleteNodeInTree(nodes: TreeNode[], targetId: string): TreeNode[] {
 }
 
 export default function CategoryManager() {
-    // Categories state
-    const [categories, setCategories] = useState<CategoryItem[]>(INITIAL_CATEGORIES);
-    const [selectedCategory, setSelectedCategory] = useState<CategoryItem | null>(
-        INITIAL_CATEGORIES[0]
-    );
     const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery, 500);
 
-    // Active subcategory state
-    const [activeSubcategory, setActiveSubcategory] = useState<string>(
-        INITIAL_CATEGORIES[0].subcategories[0] || ""
-    );
+    // Fetch categories using RTK Query
+    const { data: categoriesResponse, isLoading: isCategoriesLoading } =
+        useGetAllCategoriesQuery({
+            searchTerm: debouncedSearch || undefined,
+        });
+
+    // Transform API categories or fallback to INITIAL_CATEGORIES
+    const apiCategories: CategoryItem[] = useMemo(() => {
+        if (!categoriesResponse?.data || !Array.isArray(categoriesResponse.data)) {
+            return INITIAL_CATEGORIES;
+        }
+        if (categoriesResponse.data.length === 0 && !debouncedSearch) {
+            return INITIAL_CATEGORIES;
+        }
+        return categoriesResponse.data.map((cat: any) => ({
+            id: cat.id,
+            name: cat.title || cat.name || "Untitled Category",
+            subtitle: cat.subtitle || "",
+            subcategories: Array.isArray(cat.subcategories) && cat.subcategories.length > 0
+                ? cat.subcategories
+                : typeof cat.subtitle === "string" && cat.subtitle
+                ? cat.subtitle.split(",").map((s: string) => s.trim())
+                : ["General"],
+        }));
+    }, [categoriesResponse, debouncedSearch]);
+
+    const [selectedCategoryState, setSelectedCategory] = useState<CategoryItem | null>(null);
+
+    // Active Category derived safely
+    const selectedCategory = useMemo(() => {
+        if (selectedCategoryState && apiCategories.some((c) => c.id === selectedCategoryState.id)) {
+            return apiCategories.find((c) => c.id === selectedCategoryState.id) || selectedCategoryState;
+        }
+        return apiCategories[0] || null;
+    }, [apiCategories, selectedCategoryState]);
 
     // New/Edit Category Form State
     const [showCategoryForm, setShowCategoryForm] = useState(false);
     const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
     const [formCategoryName, setFormCategoryName] = useState("");
     const [formCategorySubtitle, setFormCategorySubtitle] = useState("");
-    const [formSubcategories, setFormSubcategories] = useState<string[]>([""]);
+    const [formSubcategories, setFormSubcategories] = useState<any[]>([{ title: "" }]);
+
+    // Single Category Details fetching for Edit Modal & Subcategory List (Only valid 24-char hex ObjectIDs)
+    const categoryIdToFetch = editingCategoryId || selectedCategory?.id || null;
+    const isValidObjectId = !!categoryIdToFetch && /^[0-9a-fA-F]{24}$/.test(categoryIdToFetch);
+
+    const { data: singleCategoryResponse } =
+        useGetSingleCategoryDetailsQuery(categoryIdToFetch, {
+            skip: !isValidObjectId,
+        });
+
+    const singleCategoryData = singleCategoryResponse?.data;
+
+    // Derived category with details from single category API
+    const currentCategoryWithDetails: CategoryItem | null = useMemo(() => {
+        if (!selectedCategory) return null;
+        if (singleCategoryData && singleCategoryData.id === selectedCategory.id) {
+            let extractedSubs: string[] = [];
+            if (Array.isArray(singleCategoryData.subcategories) && singleCategoryData.subcategories.length > 0) {
+                extractedSubs = singleCategoryData.subcategories.map((sub: any) =>
+                    typeof sub === "string" ? sub : sub.title || sub.name || ""
+                ).filter(Boolean);
+            } else if (typeof singleCategoryData.subtitle === "string" && singleCategoryData.subtitle) {
+                extractedSubs = singleCategoryData.subtitle.split(",").map((s: string) => s.trim());
+            }
+
+            return {
+                ...selectedCategory,
+                name: singleCategoryData.title || singleCategoryData.name || selectedCategory.name,
+                subtitle: singleCategoryData.subtitle || selectedCategory.subtitle,
+                subcategories: extractedSubs.length > 0 ? extractedSubs : selectedCategory.subcategories,
+            };
+        }
+        return selectedCategory;
+    }, [selectedCategory, singleCategoryData]);
+
+    // Active subcategory state
+    const [activeSubcategory, setActiveSubcategory] = useState<string>("");
+
+    // Keep activeSubcategory in sync when selectedCategory or currentCategoryWithDetails changes
+    useEffect(() => {
+        const catToUse = currentCategoryWithDetails || selectedCategory;
+        if (catToUse && catToUse.subcategories.length > 0) {
+            if (!activeSubcategory || !catToUse.subcategories.includes(activeSubcategory)) {
+                setActiveSubcategory(catToUse.subcategories[0]);
+            }
+        } else {
+            setActiveSubcategory("");
+        }
+    }, [selectedCategory, currentCategoryWithDetails, activeSubcategory]);
+
+    // Automatically populate Edit Category Form when singleCategoryData arrives for editingCategoryId
+    useEffect(() => {
+        if (showCategoryForm && editingCategoryId && singleCategoryData && singleCategoryData.id === editingCategoryId) {
+            setFormCategoryName(singleCategoryData.title || singleCategoryData.name || "");
+            setFormCategorySubtitle(singleCategoryData.subtitle || "");
+
+            let subs: any[] = [];
+            if (Array.isArray(singleCategoryData.subcategories) && singleCategoryData.subcategories.length > 0) {
+                subs = singleCategoryData.subcategories.map((sub: any) =>
+                    typeof sub === "string"
+                        ? { title: sub }
+                        : { ...(sub.id ? { id: sub.id } : {}), title: sub.title || sub.name || "" }
+                );
+            } else if (typeof singleCategoryData.subtitle === "string" && singleCategoryData.subtitle) {
+                subs = singleCategoryData.subtitle.split(",").map((s: string) => ({ title: s.trim() }));
+            }
+
+            setFormSubcategories(subs.length > 0 ? subs : [{ title: "" }]);
+        }
+    }, [showCategoryForm, editingCategoryId, singleCategoryData]);
 
     // Decision Tree Questions State per Subcategory (key: categoryId_subcategoryName)
     const [treeQuestions, setTreeQuestions] =
         useState<Record<string, TreeNode[]>>(INITIAL_TREE_QUESTIONS);
 
     // Current Active Key for Decision Tree
-    const treeKey = selectedCategory ? `${selectedCategory.id}_${activeSubcategory}` : "";
+    const treeKey = currentCategoryWithDetails
+        ? `${currentCategoryWithDetails.id}_${activeSubcategory}`
+        : selectedCategory
+        ? `${selectedCategory.id}_${activeSubcategory}`
+        : "";
     const questions = treeQuestions[treeKey] || [];
 
     // Handler: Select Category
@@ -120,7 +229,7 @@ export default function CategoryManager() {
         setEditingCategoryId(null);
         setFormCategoryName("");
         setFormCategorySubtitle("");
-        setFormSubcategories([""]);
+        setFormSubcategories([{ title: "" }]);
         setShowCategoryForm(true);
     };
 
@@ -129,7 +238,10 @@ export default function CategoryManager() {
         setEditingCategoryId(cat.id);
         setFormCategoryName(cat.name);
         setFormCategorySubtitle(cat.subtitle);
-        setFormSubcategories(cat.subcategories.length > 0 ? [...cat.subcategories] : [""]);
+        const initialSubs = cat.subcategories.length > 0
+            ? cat.subcategories.map((s) => ({ title: s }))
+            : [{ title: "" }];
+        setFormSubcategories(initialSubs);
         setShowCategoryForm(true);
     };
 
@@ -139,18 +251,23 @@ export default function CategoryManager() {
         setEditingCategoryId(null);
         setFormCategoryName("");
         setFormCategorySubtitle("");
-        setFormSubcategories([""]);
+        setFormSubcategories([{ title: "" }]);
     };
 
     // Subcategory inputs management in form
     const handleAddSubcategoryInput = () => {
-        setFormSubcategories((prev) => [...prev, ""]);
+        setFormSubcategories((prev) => [...prev, { title: "" }]);
     };
 
     const handleSubcategoryInputChange = (index: number, value: string) => {
         setFormSubcategories((prev) => {
             const updated = [...prev];
-            updated[index] = value;
+            const current = updated[index];
+            if (typeof current === "object" && current !== null) {
+                updated[index] = { ...current, title: value };
+            } else {
+                updated[index] = { title: value };
+            }
             return updated;
         });
     };
@@ -159,8 +276,13 @@ export default function CategoryManager() {
         setFormSubcategories((prev) => prev.filter((_, i) => i !== index));
     };
 
+    // Mutations for Category CRUD
+    const [createCategory] = useCreateCategoryMutation();
+    const [updateCategory] = useUpdateCategoryMutation();
+    const [deleteCategoryMutation] = useDeleteCategoryMutation();
+
     // Save Category (New or Edit)
-    const handleSaveCategory = () => {
+    const handleSaveCategory = async () => {
         if (!formCategoryName.trim()) {
             Swal.fire({
                 icon: "warning",
@@ -172,68 +294,60 @@ export default function CategoryManager() {
         }
 
         const validSubcategories = formSubcategories
-            .map((s) => s.trim())
-            .filter((s) => s.length > 0);
-
-        if (editingCategoryId) {
-            // Edit mode
-            setCategories((prev) =>
-                prev.map((c) =>
-                    c.id === editingCategoryId
-                        ? {
-                              ...c,
-                              name: formCategoryName.trim(),
-                              subtitle: formCategorySubtitle.trim(),
-                              subcategories:
-                                  validSubcategories.length > 0 ? validSubcategories : ["General"],
-                          }
-                        : c
-                )
-            );
-            if (selectedCategory && selectedCategory.id === editingCategoryId) {
-                const updatedCat: CategoryItem = {
-                    ...selectedCategory,
-                    name: formCategoryName.trim(),
-                    subtitle: formCategorySubtitle.trim(),
-                    subcategories:
-                        validSubcategories.length > 0 ? validSubcategories : ["General"],
-                };
-                setSelectedCategory(updatedCat);
-                if (!updatedCat.subcategories.includes(activeSubcategory)) {
-                    setActiveSubcategory(updatedCat.subcategories[0] || "");
+            .map((s) => {
+                if (typeof s === "string") {
+                    return { title: s.trim() };
                 }
+                return {
+                    ...(s.id ? { id: s.id } : {}),
+                    title: (s.title || "").trim(),
+                };
+            })
+            .filter((s) => s.title.length > 0);
+
+        const categoryPayload = {
+            title: formCategoryName.trim(),
+            subtitle: formCategorySubtitle.trim() || validSubcategories.map((s) => s.title).join(","),
+            subcategories: validSubcategories,
+        };
+
+        try {
+            if (editingCategoryId) {
+                // Edit mode
+                await updateCategory({
+                    id: editingCategoryId,
+                    data: categoryPayload,
+                }).unwrap();
+
+                Swal.fire({
+                    icon: "success",
+                    title: "Category Updated",
+                    toast: true,
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 2000,
+                });
+            } else {
+                // New Category mode
+                await createCategory(categoryPayload).unwrap();
+
+                Swal.fire({
+                    icon: "success",
+                    title: "Category Added",
+                    toast: true,
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 2000,
+                });
             }
+            handleCloseCategoryForm();
+        } catch (error: any) {
             Swal.fire({
-                icon: "success",
-                title: "Category Updated",
-                toast: true,
-                position: "top-end",
-                showConfirmButton: false,
-                timer: 2000,
-            });
-        } else {
-            // New Category mode
-            const newCat: CategoryItem = {
-                id: `cat-${Date.now()}`,
-                name: formCategoryName.trim(),
-                subtitle: formCategorySubtitle.trim(),
-                subcategories:
-                    validSubcategories.length > 0 ? validSubcategories : ["General"],
-            };
-            setCategories((prev) => [newCat, ...prev]);
-            setSelectedCategory(newCat);
-            setActiveSubcategory(newCat.subcategories[0] || "");
-            Swal.fire({
-                icon: "success",
-                title: "Category Added",
-                toast: true,
-                position: "top-end",
-                showConfirmButton: false,
-                timer: 2000,
+                icon: "error",
+                title: "Operation Failed",
+                text: error?.data?.message || "Something went wrong.",
             });
         }
-
-        handleCloseCategoryForm();
     };
 
     // Delete Category
@@ -246,23 +360,25 @@ export default function CategoryManager() {
             confirmButtonColor: "#ef4444",
             cancelButtonColor: "#6b7280",
             confirmButtonText: "Yes, delete it",
-        }).then((result) => {
+        }).then(async (result) => {
             if (result.isConfirmed) {
-                const updated = categories.filter((c) => c.id !== id);
-                setCategories(updated);
-                if (selectedCategory?.id === id) {
-                    const nextSel = updated[0] || null;
-                    setSelectedCategory(nextSel);
-                    setActiveSubcategory(nextSel?.subcategories[0] || "");
+                try {
+                    await deleteCategoryMutation(id).unwrap();
+                    Swal.fire({
+                        icon: "success",
+                        title: "Deleted!",
+                        toast: true,
+                        position: "top-end",
+                        showConfirmButton: false,
+                        timer: 2000,
+                    });
+                } catch (error: any) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Failed to Delete",
+                        text: error?.data?.message || "Could not delete category.",
+                    });
                 }
-                Swal.fire({
-                    icon: "success",
-                    title: "Deleted!",
-                    toast: true,
-                    position: "top-end",
-                    showConfirmButton: false,
-                    timer: 2000,
-                });
             }
         });
     };
@@ -450,7 +566,7 @@ export default function CategoryManager() {
                 <CategorySidebar
                     searchQuery={searchQuery}
                     setSearchQuery={setSearchQuery}
-                    categories={categories}
+                    categories={apiCategories}
                     selectedCategory={selectedCategory}
                     onSelectCategory={handleSelectCategory}
                     showCategoryForm={showCategoryForm}
@@ -466,11 +582,12 @@ export default function CategoryManager() {
                     onSubcategoryInputChange={handleSubcategoryInputChange}
                     onRemoveSubcategoryInput={handleRemoveSubcategoryInput}
                     onSaveCategory={handleSaveCategory}
+                    isLoading={isCategoriesLoading}
                 />
 
                 {/* Right Decision Tree Builder Component */}
                 <DecisionTreeBuilder
-                    selectedCategory={selectedCategory}
+                    selectedCategory={currentCategoryWithDetails}
                     activeSubcategory={activeSubcategory}
                     setActiveSubcategory={setActiveSubcategory}
                     questions={questions}

@@ -3,28 +3,66 @@
 import { Table } from "antd";
 import { EyeOutlined } from "@ant-design/icons";
 import { useRouter } from "next/navigation";
-interface UserDataType {
+import { useGetAllUsersQuery } from "@/redux/features/admin/adminApi";
+
+interface IUserItem {
+    id: string;
+    name: string;
+    email: string;
+    lastLogin?: string;
+    createdAt: string;
+    status: string;
+    isActive: boolean;
+}
+
+interface TableUserDataType {
     key: string;
     userName: string;
     email: string;
-    phoneNumber: string;
+    lastLogin: string;
     joined: string;
     status: string;
+    isBlocked: boolean;
 }
-const dummyUserData: UserDataType[] = Array(6)
-    .fill({
-        userName: "Alex",
-        email: "example@gmail.com",
-        phoneNumber: "4376587678",
-        joined: "26 July,2026",
-        status: "Active",
-    })
-    .map((item, index) => ({
-        ...item,
-        key: index.toString(),
-    }));
+
 export default function RecentJoined() {
     const router = useRouter();
+
+    const { data: usersResponse, isLoading, isFetching } = useGetAllUsersQuery({
+        page: 1,
+        limit: 5,
+    });
+
+    const usersData: IUserItem[] = usersResponse?.data || [];
+
+    const tableData: TableUserDataType[] = usersData.map((user: IUserItem) => {
+        const isBlocked =
+            user.status?.toUpperCase() === "BLOCKED" || user.isActive === false;
+        return {
+            key: user.id,
+            userName: user.name || "N/A",
+            email: user.email,
+            lastLogin: user.lastLogin
+                ? new Date(user.lastLogin).toLocaleString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                  })
+                : "N/A",
+            joined: user.createdAt
+                ? new Date(user.createdAt).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                  })
+                : "N/A",
+            status: isBlocked ? "BLOCKED" : "ACTIVE",
+            isBlocked,
+        };
+    });
+
     const columns = [
         {
             title: "User Name",
@@ -39,9 +77,9 @@ export default function RecentJoined() {
             align: "center" as const,
         },
         {
-            title: "Phone Number",
-            dataIndex: "phoneNumber",
-            key: "phoneNumber",
+            title: "Last Login",
+            dataIndex: "lastLogin",
+            key: "lastLogin",
             align: "center" as const,
         },
         {
@@ -55,8 +93,14 @@ export default function RecentJoined() {
             dataIndex: "status",
             key: "status",
             align: "center" as const,
-            render: (status: string) => (
-                <span className="bg-[#E6F7ED] text-[#10B981] font-semibold text-xs px-3.5 py-1 rounded-full inline-block">
+            render: (status: string, record: TableUserDataType) => (
+                <span
+                    className={`font-semibold text-xs px-3.5 py-1 rounded-full inline-block ${
+                        record.isBlocked
+                            ? "bg-red-100 text-red-600"
+                            : "bg-[#E6F7ED] text-[#10B981]"
+                    }`}
+                >
                     {status}
                 </span>
             ),
@@ -66,10 +110,14 @@ export default function RecentJoined() {
             key: "action",
             align: "center" as const,
             render: () => (
-                <EyeOutlined className="text-slate-500 hover:text-slate-700 cursor-pointer text-base" />
+                <EyeOutlined
+                    onClick={() => router.push("/admin/users")}
+                    className="text-[#10B981] hover:text-[#059669] cursor-pointer text-base"
+                />
             ),
         },
     ];
+
     return (
         <div className="space-y-4">
             {/* Header section */}
@@ -82,7 +130,7 @@ export default function RecentJoined() {
                 </div>
                 <button
                     onClick={() => router.push("/admin/users")}
-                    className="border border-[#1B772B] text-[#1B772B] px-5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#1B772B]/5 transition-all cursor-pointer bg-transparent"
+                    className="border border-primary text-primary px-5 py-1.5 rounded-lg text-xs font-semibold hover:bg-primary/5 transition-all cursor-pointer bg-transparent"
                 >
                     View All
                 </button>
@@ -90,10 +138,12 @@ export default function RecentJoined() {
             {/* Table section */}
             <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.01)] recent-joined-table">
                 <Table
-                    dataSource={dummyUserData}
+                    dataSource={tableData}
                     columns={columns}
+                    loading={isLoading || isFetching}
                     pagination={false}
                     rowKey="key"
+                    locale={{ emptyText: "No recent users found" }}
                 />
             </div>
             <style>{`
