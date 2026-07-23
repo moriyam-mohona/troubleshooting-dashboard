@@ -11,40 +11,11 @@ const adminApi = baseApi.injectEndpoints({
                 };
             },
         }),
-        getAllBookings: builder.query({
-            query: (queryData) => {
-                const queryParams = createQueryParams(queryData);
-                return {
-                    url: `/booking/admin/all-bookings${queryParams}`,
-                    method: "GET",
-                };
-            },
-            providesTags: ["booking"],
-        }),
-        getSingleBooking: builder.query({
-            query: (id) => {
-                return {
-                    url: `/booking/${id}`,
-                    method: "GET",
-                };
-            },
-            providesTags: ["booking"],
-        }),
-        updateBookingStatus: builder.mutation({
-            query: ({ bookingId, data }) => {
-                return {
-                    url: `/booking/${bookingId}`,
-                    method: "PATCH",
-                    body: data,
-                };
-            },
-            invalidatesTags: ["booking"],
-        }),
         getAllUsers: builder.query({
             query: (queryData) => {
                 const queryParams = createQueryParams(queryData);
                 return {
-                    url: `/auth/users${queryParams}`,
+                    url: `/users${queryParams}`,
                     method: "GET",
                 };
             },
@@ -53,95 +24,17 @@ const adminApi = baseApi.injectEndpoints({
         getSingleUser: builder.query({
             query: (id) => {
                 return {
-                    url: `/auth/users/${id}`,
+                    url: `/users/${id}`,
                     method: "GET",
                 };
             },
             providesTags: ["user"],
         }),
-        getPhotosOfCLient: builder.query({
+        updateUserStatus: builder.mutation({
             query: (id) => {
                 return {
-                    url: `/upload/photos/${id}`,
-                    method: "GET",
-                };
-            },
-            providesTags: ["user"],
-        }),
-        uploadPhotoForClient: builder.mutation({
-            query: ({ id, data }) => {
-                return {
-                    url: `/upload/photo/${id}`,
-                    method: "POST",
-                    body: data,
-                };
-            },
-            invalidatesTags: ["user"],
-        }),
-        getVideosOfCLient: builder.query({
-            query: (id) => {
-                return {
-                    url: `/upload/videos/${id}`,
-                    method: "GET",
-                };
-            },
-            providesTags: ["user"],
-        }),
-        uploadVideoForClient: builder.mutation({
-            query: ({ id, data }) => {
-                return {
-                    url: `/upload/video/${id}`,
-                    method: "POST",
-                    body: data,
-                };
-            },
-            invalidatesTags: ["user"],
-        }),
-        getBookingListOfUser: builder.query({
-            query: (id) => {
-                return {
-                    url: `/booking/admin/user/${id}`,
-                    method: "GET",
-                };
-            },
-            providesTags: ["user"],
-        }),
-        getPaymentListOfUser: builder.query({
-            query: (id) => {
-                return {
-                    url: `/payment/admin/user/${id}`,
-                    method: "GET",
-                };
-            },
-            providesTags: ["user"],
-        }),
-
-        // Coach Info's 
-        getCoachProfile: builder.query({
-            query: () => {
-                return {
-                    url: `/coach`,
-                    method: "GET",
-                };
-            },
-            providesTags: ["user"],
-        }),
-        updateCoachProfile: builder.mutation({
-            query: (data) => {
-                return {
-                    url: `/coach`,
+                    url: `/users/${id}/status`,
                     method: "PATCH",
-                    body: data,
-                };
-            },
-            invalidatesTags: ["user"],
-        }),
-        uploadCoachImage: builder.mutation({
-            query: (data) => {
-                return {
-                    url: `/upload/coach-image`,
-                    method: "POST",
-                    body: data,
                 };
             },
             invalidatesTags: ["user"],
@@ -151,18 +44,7 @@ const adminApi = baseApi.injectEndpoints({
 
 export const {
     useGetAdminStatesQuery,
-    useGetAllBookingsQuery,
-    useGetSingleBookingQuery,
-    useUpdateBookingStatusMutation,
     useGetAllUsersQuery,
     useGetSingleUserQuery,
-    useGetPhotosOfCLientQuery,
-    useUploadPhotoForClientMutation,
-    useGetVideosOfCLientQuery,
-    useUploadVideoForClientMutation,
-    useGetBookingListOfUserQuery,
-    useGetPaymentListOfUserQuery,
-    useGetCoachProfileQuery,
-    useUpdateCoachProfileMutation,
-    useUploadCoachImageMutation,
+    useUpdateUserStatusMutation,
 } = adminApi;

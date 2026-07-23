@@ -9,10 +9,9 @@ import { useDispatch } from "react-redux";
 
 export const getPageTitle = (path: string) => {
   if (path.startsWith("/admin/overview")) return "Overview";
-  if (path.startsWith("/admin/user")) return "My Clients";
-  if (path.startsWith("/admin/schedule")) return "Schedule & Session";
-  if (path.startsWith("/admin/message")) return "Message";
-  if (path.startsWith("/admin/my-profile")) return "My Profile";
+  if (path.startsWith("/admin/user")) return "Users";
+  if (path.startsWith("/admin/category")) return "Category";
+  if (path.startsWith("/admin/questions")) return "Question Inbox";
   if (path.startsWith("/admin/settings")) return "Settings";
   return "Overview";
 };
