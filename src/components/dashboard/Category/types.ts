@@ -31,7 +31,19 @@ export interface CategoryItem {
     subcategories: (string | SubCategoryItem)[];
 }
 
-export function transformBranchToApiPayload(branch: TreeBranch) {
+export interface ApiBranchPayload {
+    hasDiagnosis: boolean;
+    diagnosis: { whatsHappening: string; recommendedFix: string } | null;
+    childQuestions: ApiNodePayload[];
+}
+
+export interface ApiNodePayload {
+    questionText: string;
+    yesBranch: ApiBranchPayload;
+    noBranch: ApiBranchPayload;
+}
+
+export function transformBranchToApiPayload(branch: TreeBranch): ApiBranchPayload {
     const hasDiagnosis = Boolean(branch.hasDiagnosis);
     const diagnosis =
         hasDiagnosis && branch.diagnosis
@@ -41,7 +53,7 @@ export function transformBranchToApiPayload(branch: TreeBranch) {
               }
             : null;
 
-    const childQuestions =
+    const childQuestions: ApiNodePayload[] =
         Array.isArray(branch.childQuestions) && branch.childQuestions.length > 0
             ? transformTreeNodesToApiPayload(branch.childQuestions)
             : [];
@@ -53,7 +65,7 @@ export function transformBranchToApiPayload(branch: TreeBranch) {
     };
 }
 
-export function transformTreeNodesToApiPayload(nodes: TreeNode[]) {
+export function transformTreeNodesToApiPayload(nodes: TreeNode[]): ApiNodePayload[] {
     if (!Array.isArray(nodes)) return [];
     return nodes.map((node) => ({
         questionText: node.questionText || "",
