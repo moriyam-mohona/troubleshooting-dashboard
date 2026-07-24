@@ -1,7 +1,10 @@
 "use client";
 
-import { FiChevronDown, FiEdit3, FiTrash2, FiSave, FiPlus } from "react-icons/fi";
-import { CategoryItem, TreeNode } from "./types";
+import { useMemo } from "react";
+import { FiChevronDown, FiEdit3, FiTrash2, FiSave, FiPlus, FiLoader } from "react-icons/fi";
+import Swal from "sweetalert2";
+import { useCreateDecisionTreeMutation } from "@/redux/features/decisionTree/decisionTreeApi";
+import { CategoryItem, TreeNode, transformTreeNodesToApiPayload } from "./types";
 import QuestionCard from "./QuestionCard";
 
 interface DecisionTreeBuilderProps {
@@ -23,7 +26,7 @@ interface DecisionTreeBuilderProps {
         field: "whatsHappening" | "recommendedFix",
         val: string
     ) => void;
-    onSaveTree: () => void;
+    onSaveTree?: () => void;
 }
 
 export default function DecisionTreeBuilder({
@@ -42,6 +45,97 @@ export default function DecisionTreeBuilder({
     onDiagnosisChange,
     onSaveTree,
 }: DecisionTreeBuilderProps) {
+    const [createDecisionTree, { isLoading: isSavingTree }] = useCreateDecisionTreeMutation();
+
+    const currentSubcategory = useMemo(() => {
+        if (!selectedCategory?.subcategories) return null;
+        return (
+            selectedCategory.subcategories.find((sub) => {
+                if (typeof sub === "string") {
+                    return sub === activeSubcategory;
+                }
+                return sub.id === activeSubcategory || sub.title === activeSubcategory;
+            }) || selectedCategory.subcategories[0] || null
+        );
+    }, [selectedCategory, activeSubcategory]);
+
+    const activeSubcategoryId = useMemo(() => {
+        if (!currentSubcategory) return activeSubcategory;
+        if (typeof currentSubcategory === "string") return currentSubcategory;
+        return currentSubcategory.id || currentSubcategory.title;
+    }, [currentSubcategory, activeSubcategory]);
+
+    const activeSubcategoryTitle = useMemo(() => {
+        if (!currentSubcategory) return activeSubcategory;
+        if (typeof currentSubcategory === "string") return currentSubcategory;
+        return currentSubcategory.title || currentSubcategory.id;
+    }, [currentSubcategory, activeSubcategory]);
+
+    const handleSaveTree = async () => {
+        if (!activeSubcategoryId) {
+            Swal.fire({
+                icon: "warning",
+                title: "Select Subcategory",
+                text: "Please select a subcategory first before saving the decision tree.",
+                confirmButtonColor: "#15803d",
+            });
+            return;
+        }
+
+        if (questions.length === 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Empty Decision Tree",
+                text: "Please add questions to build a decision tree before saving.",
+                confirmButtonColor: "#15803d",
+            });
+            return;
+        }
+
+        const payload = {
+            treeNodes: transformTreeNodesToApiPayload(questions),
+        };
+
+        try {
+            const res = await createDecisionTree({
+                subCategoryId: activeSubcategoryId,
+                data: payload,
+            }).unwrap();
+
+            const subcategoryTitle =
+                res?.data?.subcategoryTitle ||
+                (typeof currentSubcategory === "object" ? currentSubcategory?.title : null) ||
+                activeSubcategoryTitle ||
+                "Subcategory";
+
+            const categoryTitle =
+                res?.data?.categoryTitle ||
+                selectedCategory?.name ||
+                "Category";
+
+            const successMessage = res?.message || "Decision tree saved successfully";
+
+            Swal.fire({
+                icon: "success",
+                title: successMessage,
+                html: `Decision tree flow for subcategory <b>"${subcategoryTitle}"</b> under category <b>"${categoryTitle}"</b> has been saved successfully.`,
+                confirmButtonColor: "#15803d",
+            });
+
+        } catch (error: any) {
+            console.error("Error creating decision tree:", error);
+            Swal.fire({
+                icon: "error",
+                title: "Failed to Save Decision Tree",
+                text:
+                    error?.data?.message ||
+                    error?.message ||
+                    "Something went wrong while creating the decision tree.",
+                confirmButtonColor: "#ef4444",
+            });
+        }
+    };
+
     if (!selectedCategory) {
         return (
             <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center text-gray-400">
@@ -89,11 +183,15 @@ export default function DecisionTreeBuilder({
                         onChange={(e) => setActiveSubcategory(e.target.value)}
                         className="w-full appearance-none bg-[#f0fdf4]/50 border-2 border-[#15803d] rounded-xl px-4 py-3 text-sm font-semibold text-gray-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 pr-10"
                     >
-                        {selectedCategory.subcategories.map((sub, i) => (
-                            <option key={i} value={sub}>
-                                {sub}
-                            </option>
-                        ))}
+                        {selectedCategory.subcategories.map((sub, i) => {
+                            const val = typeof sub === "string" ? sub : sub.id || sub.title;
+                            const label = typeof sub === "string" ? sub : sub.title || sub.id;
+                            return (
+                                <option key={val || i} value={val}>
+                                    {label}
+                                </option>
+                            );
+                        })}
                     </select>
                     <FiChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600 text-lg pointer-events-none" />
                 </div>
@@ -107,15 +205,21 @@ export default function DecisionTreeBuilder({
                             Decision Tree Builder
                         </h2>
                         <p className="text-xs text-gray-500 mt-0.5">
-                            Manage troubleshooting question flow for &quot;{activeSubcategory}&quot;.
+                            Manage troubleshooting question flow for &quot;{activeSubcategoryTitle}&quot;.
                         </p>
                     </div>
                     <div className="flex items-center gap-2.5">
                         <button
-                            onClick={onSaveTree}
-                            className="bg-[#15803d] hover:bg-[#166534] text-white! active:scale-95 px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-xs shrink-0"
+                            onClick={handleSaveTree}
+                            disabled={isSavingTree}
+                            className="bg-[#15803d] hover:bg-[#166534] disabled:opacity-50 text-white! active:scale-95 px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-xs shrink-0"
                         >
-                            <FiSave className="text-base" /> Save Tree
+                            {isSavingTree ? (
+                                <FiLoader className="text-base animate-spin" />
+                            ) : (
+                                <FiSave className="text-base" />
+                            )}
+                            {isSavingTree ? "Saving..." : "Save Tree"}
                         </button>
                         {/* Only show Add Question at top level if no question flow exists yet */}
                         {questions.length === 0 && (
@@ -133,7 +237,7 @@ export default function DecisionTreeBuilder({
                 {questions.length === 0 ? (
                     <div className="text-center py-12 border-2 border-dashed border-gray-200 rounded-2xl text-gray-400 text-sm space-y-2">
                         <p className="font-semibold text-gray-500">
-                            No decision tree created for &quot;{activeSubcategory}&quot; yet.
+                            No decision tree created for &quot;{activeSubcategoryTitle}&quot; yet.
                         </p>
                         <p className="text-xs text-gray-400">
                             Click &quot;+ Start Question Flow&quot; above to create Question 1 for this subcategory.
@@ -160,10 +264,16 @@ export default function DecisionTreeBuilder({
                 {questions.length > 0 && (
                     <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
                         <button
-                            onClick={onSaveTree}
-                            className="bg-[#15803d] hover:bg-[#166534] text-white! active:scale-95 px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition cursor-pointer shadow-sm"
+                            onClick={handleSaveTree}
+                            disabled={isSavingTree}
+                            className="bg-[#15803d] hover:bg-[#166534] disabled:opacity-50 text-white! active:scale-95 px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition cursor-pointer shadow-sm"
                         >
-                            <FiSave className="text-lg" /> Save Tree Data
+                            {isSavingTree ? (
+                                <FiLoader className="text-lg animate-spin" />
+                            ) : (
+                                <FiSave className="text-lg" />
+                            )}
+                            {isSavingTree ? "Saving Tree Data..." : "Save Tree Data"}
                         </button>
                     </div>
                 )}

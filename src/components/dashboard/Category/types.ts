@@ -19,12 +19,49 @@ export interface TreeNode {
     noBranch: TreeBranch;
 }
 
+export interface SubCategoryItem {
+    id: string;
+    title: string;
+}
+
 export interface CategoryItem {
     id: string;
     name: string;
     subtitle: string;
-    subcategories: string[];
+    subcategories: (string | SubCategoryItem)[];
 }
+
+export function transformBranchToApiPayload(branch: TreeBranch) {
+    const hasDiagnosis = Boolean(branch.hasDiagnosis);
+    const diagnosis =
+        hasDiagnosis && branch.diagnosis
+            ? {
+                  whatsHappening: branch.diagnosis.whatsHappening || "",
+                  recommendedFix: branch.diagnosis.recommendedFix || "",
+              }
+            : null;
+
+    const childQuestions =
+        Array.isArray(branch.childQuestions) && branch.childQuestions.length > 0
+            ? transformTreeNodesToApiPayload(branch.childQuestions)
+            : [];
+
+    return {
+        hasDiagnosis,
+        diagnosis,
+        childQuestions,
+    };
+}
+
+export function transformTreeNodesToApiPayload(nodes: TreeNode[]) {
+    if (!Array.isArray(nodes)) return [];
+    return nodes.map((node) => ({
+        questionText: node.questionText || "",
+        yesBranch: transformBranchToApiPayload(node.yesBranch),
+        noBranch: transformBranchToApiPayload(node.noBranch),
+    }));
+}
+
 
 export const INITIAL_CATEGORIES: CategoryItem[] = [
     {

@@ -104,11 +104,17 @@ export default function CategoryManager() {
             return INITIAL_CATEGORIES;
         }
         return categoriesResponse.data.map((cat: any) => ({
-            id: cat.id,
+            id: cat.id || cat._id,
             name: cat.title || cat.name || "Untitled Category",
             subtitle: cat.subtitle || "",
             subcategories: Array.isArray(cat.subcategories) && cat.subcategories.length > 0
-                ? cat.subcategories
+                ? cat.subcategories.map((s: any) => {
+                    if (typeof s === "string") return s;
+                    const subId = s.id || s._id;
+                    const subTitle = s.title || s.name || "";
+                    if (subId) return { id: subId, title: subTitle || subId };
+                    return subTitle;
+                  }).filter(Boolean)
                 : typeof cat.subtitle === "string" && cat.subtitle
                 ? cat.subtitle.split(",").map((s: string) => s.trim())
                 : ["General"],
@@ -146,12 +152,16 @@ export default function CategoryManager() {
     // Derived category with details from single category API
     const currentCategoryWithDetails: CategoryItem | null = useMemo(() => {
         if (!selectedCategory) return null;
-        if (singleCategoryData && singleCategoryData.id === selectedCategory.id) {
-            let extractedSubs: string[] = [];
+        if (singleCategoryData && (singleCategoryData.id === selectedCategory.id || singleCategoryData._id === selectedCategory.id)) {
+            let extractedSubs: (string | import("./types").SubCategoryItem)[] = [];
             if (Array.isArray(singleCategoryData.subcategories) && singleCategoryData.subcategories.length > 0) {
-                extractedSubs = singleCategoryData.subcategories.map((sub: any) =>
-                    typeof sub === "string" ? sub : sub.title || sub.name || ""
-                ).filter(Boolean);
+                extractedSubs = singleCategoryData.subcategories.map((sub: any) => {
+                    if (typeof sub === "string") return sub;
+                    const subId = sub.id || sub._id;
+                    const subTitle = sub.title || sub.name || "";
+                    if (subId) return { id: subId, title: subTitle || subId };
+                    return subTitle;
+                }).filter(Boolean);
             } else if (typeof singleCategoryData.subtitle === "string" && singleCategoryData.subtitle) {
                 extractedSubs = singleCategoryData.subtitle.split(",").map((s: string) => s.trim());
             }
@@ -173,8 +183,14 @@ export default function CategoryManager() {
     useEffect(() => {
         const catToUse = currentCategoryWithDetails || selectedCategory;
         if (catToUse && catToUse.subcategories.length > 0) {
-            if (!activeSubcategory || !catToUse.subcategories.includes(activeSubcategory)) {
-                setActiveSubcategory(catToUse.subcategories[0]);
+            const firstSub = catToUse.subcategories[0];
+            const firstVal = typeof firstSub === "string" ? firstSub : firstSub.id || firstSub.title;
+            const exists = catToUse.subcategories.some((s) => {
+                const val = typeof s === "string" ? s : s.id || s.title;
+                return val === activeSubcategory || (typeof s !== "string" && s.title === activeSubcategory);
+            });
+            if (!activeSubcategory || !exists) {
+                setActiveSubcategory(firstVal);
             }
         } else {
             setActiveSubcategory("");
@@ -183,7 +199,7 @@ export default function CategoryManager() {
 
     // Automatically populate Edit Category Form when singleCategoryData arrives for editingCategoryId
     useEffect(() => {
-        if (showCategoryForm && editingCategoryId && singleCategoryData && singleCategoryData.id === editingCategoryId) {
+        if (showCategoryForm && editingCategoryId && singleCategoryData && (singleCategoryData.id === editingCategoryId || singleCategoryData._id === editingCategoryId)) {
             setFormCategoryName(singleCategoryData.title || singleCategoryData.name || "");
             setFormCategorySubtitle(singleCategoryData.subtitle || "");
 
@@ -192,7 +208,7 @@ export default function CategoryManager() {
                 subs = singleCategoryData.subcategories.map((sub: any) =>
                     typeof sub === "string"
                         ? { title: sub }
-                        : { ...(sub.id ? { id: sub.id } : {}), title: sub.title || sub.name || "" }
+                        : { ...(sub.id || sub._id ? { id: sub.id || sub._id } : {}), title: sub.title || sub.name || "" }
                 );
             } else if (typeof singleCategoryData.subtitle === "string" && singleCategoryData.subtitle) {
                 subs = singleCategoryData.subtitle.split(",").map((s: string) => ({ title: s.trim() }));
@@ -218,7 +234,9 @@ export default function CategoryManager() {
     const handleSelectCategory = (cat: CategoryItem) => {
         setSelectedCategory(cat);
         if (cat.subcategories.length > 0) {
-            setActiveSubcategory(cat.subcategories[0]);
+            const firstSub = cat.subcategories[0];
+            const firstVal = typeof firstSub === "string" ? firstSub : firstSub.id || firstSub.title;
+            setActiveSubcategory(firstVal);
         } else {
             setActiveSubcategory("");
         }
@@ -239,7 +257,10 @@ export default function CategoryManager() {
         setFormCategoryName(cat.name);
         setFormCategorySubtitle(cat.subtitle);
         const initialSubs = cat.subcategories.length > 0
-            ? cat.subcategories.map((s) => ({ title: s }))
+            ? cat.subcategories.map((s) => ({
+                ...(typeof s !== "string" && s.id ? { id: s.id } : {}),
+                title: typeof s === "string" ? s : s.title,
+              }))
             : [{ title: "" }];
         setFormSubcategories(initialSubs);
         setShowCategoryForm(true);
@@ -535,29 +556,6 @@ export default function CategoryManager() {
         }));
     };
 
-    // Save Tree Handler - Logs data to Console & Displays Alert
-    const handleSaveTree = () => {
-        if (!treeKey || !selectedCategory) return;
-
-        const currentTree = treeQuestions[treeKey] || [];
-
-        console.log("==================================================");
-        console.log("🔥 DECISION TREE SAVED SUCCESSFULLY 🔥");
-        console.log(`Category: ${selectedCategory.name}`);
-        console.log(`Subcategory: ${activeSubcategory}`);
-        console.log(`Tree Key: ${treeKey}`);
-        console.log("Tree Data JSON String:\n", JSON.stringify(currentTree, null, 2));
-        console.log("Tree Raw Object:", currentTree);
-        console.log("==================================================");
-
-        Swal.fire({
-            icon: "success",
-            title: "Decision Tree Saved!",
-            html: `Decision tree flow for <b>"${activeSubcategory}"</b> saved successfully.<br/><br/><span style="color:#6b7280; font-size:12px;">Full tree data structure logged to your browser console (F12).</span>`,
-            confirmButtonColor: "#15803d",
-        });
-    };
-
     return (
         <div className="min-h-screen bg-[#f4f7f6] p-4 lg:p-6 space-y-5 font-sans">
             {/* Main Layout Grid */}
@@ -600,7 +598,6 @@ export default function CategoryManager() {
                     onAddSubQuestion={handleAddSubQuestion}
                     onToggleDiagnosis={handleToggleDiagnosis}
                     onDiagnosisChange={handleDiagnosisChange}
-                    onSaveTree={handleSaveTree}
                 />
             </div>
         </div>
