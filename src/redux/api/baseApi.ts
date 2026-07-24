@@ -118,7 +118,7 @@ const baseQueryWithRefreshToken: BaseQueryFn<
  * 🔧 Types – Completely Safe + Prevents Implicit "any"
  * ---------------------------------------------------- */
 
-export const apiTags = ["user", "category"] as const;
+export const apiTags = ["user", "category", "user-question"] as const;
 
 export type ApiTagTypes = (typeof apiTags)[number];
 

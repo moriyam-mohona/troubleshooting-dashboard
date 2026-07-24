@@ -15,7 +15,7 @@ export default function NotFound() {
           404
         </h1>
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full flex justify-center mt-4">
-          <span className="bg-[#1B772B]/10 px-4 py-2 rounded-full text-[#1B772B] font-bold text-sm md:text-base tracking-widest uppercase shadow-sm border border-[#1B772B]/20">
+          <span className="bg-primary/10 px-4 py-2 rounded-full text-primary font-bold text-sm md:text-base tracking-widest uppercase shadow-sm border border-[#1B772B]/20">
             Page Not Found
           </span>
         </div>

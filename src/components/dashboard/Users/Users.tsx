@@ -284,7 +284,7 @@ export default function Users() {
                         {/* Profile Row */}
                         <div className="flex justify-between items-center mb-6">
                             <div className="flex items-center gap-4">
-                                <div className="w-16 h-16 rounded-full bg-[#1B772B] flex items-center justify-center text-white text-xl font-bold shrink-0">
+                                <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white text-xl font-bold shrink-0">
                                     {(singleUser.name || singleUser.email).slice(0, 2).toUpperCase()}
                                 </div>
                                 <div>
@@ -322,7 +322,7 @@ export default function Users() {
                         <div className="border border-slate-100 rounded-2xl p-5 bg-white space-y-4">
                             <div className="flex items-start gap-3">
                                 <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0">
-                                    <MailOutlined className="text-[#1B772B] text-base" />
+                                    <MailOutlined className="text-primary text-base" />
                                 </div>
                                 <div>
                                     <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">
@@ -338,7 +338,7 @@ export default function Users() {
 
                             <div className="flex items-start gap-3">
                                 <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0">
-                                    <UserOutlined className="text-[#1B772B] text-base" />
+                                    <UserOutlined className="text-primary text-base" />
                                 </div>
                                 <div>
                                     <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">
@@ -354,7 +354,7 @@ export default function Users() {
 
                             <div className="flex items-start gap-3">
                                 <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0">
-                                    <ClockCircleOutlined className="text-[#1B772B] text-base" />
+                                    <ClockCircleOutlined className="text-primary text-base" />
                                 </div>
                                 <div>
                                     <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">
@@ -378,7 +378,7 @@ export default function Users() {
 
                             <div className="flex items-start gap-3">
                                 <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0">
-                                    <CalendarOutlined className="text-[#1B772B] text-base" />
+                                    <CalendarOutlined className="text-primary text-base" />
                                 </div>
                                 <div>
                                     <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">
