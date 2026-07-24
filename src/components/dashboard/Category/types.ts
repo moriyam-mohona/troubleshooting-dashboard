@@ -62,6 +62,63 @@ export function transformTreeNodesToApiPayload(nodes: TreeNode[]) {
     }));
 }
 
+export function transformApiBranchToTreeBranch(
+    apiBranch: any,
+    label: "Yes" | "No",
+    parentId: string
+): TreeBranch {
+    const time = Math.floor(Math.random() * 100000);
+    const branchId =
+        apiBranch?._id || apiBranch?.id || `b-${label.toLowerCase()}-${parentId}-${time}`;
+    const hasDiagnosis = Boolean(apiBranch?.hasDiagnosis);
+
+    const childQuestions = Array.isArray(apiBranch?.childQuestions)
+        ? transformApiPayloadToTreeNodes(apiBranch.childQuestions)
+        : [];
+
+    const diagnosis: Diagnosis =
+        hasDiagnosis && apiBranch?.diagnosis
+            ? {
+                  whatsHappening: apiBranch.diagnosis.whatsHappening || "",
+                  recommendedFix: apiBranch.diagnosis.recommendedFix || "",
+              }
+            : { whatsHappening: "", recommendedFix: "" };
+
+    return {
+        id: branchId,
+        label,
+        childQuestions,
+        hasDiagnosis,
+        diagnosis,
+    };
+}
+
+export function transformApiPayloadToTreeNodes(apiNodes: any[]): TreeNode[] {
+    if (!Array.isArray(apiNodes)) return [];
+    return apiNodes.map((node, index) => {
+        const nodeId = node._id || node.id || `q-${Date.now()}-${index}`;
+        return {
+            id: nodeId,
+            questionText: node.questionText || "",
+            selectedOption: "Yes",
+            yesBranch: transformApiBranchToTreeBranch(node.yesBranch, "Yes", nodeId),
+            noBranch: transformApiBranchToTreeBranch(node.noBranch, "No", nodeId),
+        };
+    });
+}
+
+export function extractTreeNodesFromResponse(res: any): any[] {
+    if (!res) return [];
+    const data = res.data;
+    if (!data) return [];
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data.treeNodes)) return data.treeNodes;
+    if (Array.isArray(data.data?.treeNodes)) return data.data.treeNodes;
+    if (Array.isArray(data.nodes)) return data.nodes;
+    return [];
+}
+
+
 
 export const INITIAL_CATEGORIES: CategoryItem[] = [
     {

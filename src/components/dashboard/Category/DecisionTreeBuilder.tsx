@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { FiChevronDown, FiEdit3, FiTrash2, FiSave, FiPlus, FiLoader } from "react-icons/fi";
 import Swal from "sweetalert2";
-import { useCreateDecisionTreeMutation } from "@/redux/features/decisionTree/decisionTreeApi";
+import { useCreateDecisionTreeMutation, useToggleDecisionTreeDraftStatusMutation } from "@/redux/features/decisionTree/decisionTreeApi";
 import { CategoryItem, TreeNode, transformTreeNodesToApiPayload } from "./types";
 import QuestionCard from "./QuestionCard";
 
@@ -12,6 +12,8 @@ interface DecisionTreeBuilderProps {
     activeSubcategory: string;
     setActiveSubcategory: (subcategory: string) => void;
     questions: TreeNode[];
+    isLoadingTree?: boolean;
+    isDraft?: boolean;
     onEditCategory: (category: CategoryItem) => void;
     onDeleteCategory: (id: string) => void;
     onAddQuestion: () => void;
@@ -34,6 +36,8 @@ export default function DecisionTreeBuilder({
     activeSubcategory,
     setActiveSubcategory,
     questions,
+    isLoadingTree = false,
+    isDraft = true,
     onEditCategory,
     onDeleteCategory,
     onAddQuestion,
@@ -46,6 +50,7 @@ export default function DecisionTreeBuilder({
     onSaveTree,
 }: DecisionTreeBuilderProps) {
     const [createDecisionTree, { isLoading: isSavingTree }] = useCreateDecisionTreeMutation();
+    const [toggleDraftStatus, { isLoading: isTogglingStatus }] = useToggleDecisionTreeDraftStatusMutation();
 
     const currentSubcategory = useMemo(() => {
         if (!selectedCategory?.subcategories) return null;
@@ -70,6 +75,45 @@ export default function DecisionTreeBuilder({
         if (typeof currentSubcategory === "string") return currentSubcategory;
         return currentSubcategory.title || currentSubcategory.id;
     }, [currentSubcategory, activeSubcategory]);
+
+    const handleToggleDraftStatus = async () => {
+        if (!activeSubcategoryId) {
+            Swal.fire({
+                icon: "warning",
+                title: "Select Subcategory",
+                text: "Please select a subcategory first.",
+                confirmButtonColor: "#15803d",
+            });
+            return;
+        }
+
+        const nextIsDraft = !isDraft;
+
+        try {
+            const res = await toggleDraftStatus({
+                subCategoryId: activeSubcategoryId,
+                isDraft: nextIsDraft,
+            }).unwrap();
+
+            Swal.fire({
+                icon: "success",
+                title: res?.message || "Status Updated Successfully",
+                html: `Decision tree status for <b>"${activeSubcategoryTitle}"</b> set to <b>${nextIsDraft ? "Draft" : "Published"}</b>.`,
+                toast: true,
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
+            });
+        } catch (error: any) {
+            console.error("Error toggling decision tree status:", error);
+            Swal.fire({
+                icon: "error",
+                title: "Failed to Update Status",
+                text: error?.data?.message || error?.message || "Could not update status.",
+                confirmButtonColor: "#ef4444",
+            });
+        }
+    };
 
     const handleSaveTree = async () => {
         if (!activeSubcategoryId) {
@@ -201,9 +245,33 @@ export default function DecisionTreeBuilder({
             <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-5 shadow-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
                     <div>
-                        <h2 className="text-lg font-bold text-gray-900">
-                            Decision Tree Builder
-                        </h2>
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                            <h2 className="text-lg font-bold text-gray-900">
+                                Decision Tree Builder
+                            </h2>
+                            <button
+                                type="button"
+                                onClick={handleToggleDraftStatus}
+                                disabled={isTogglingStatus || !activeSubcategoryId}
+                                className={`px-3 py-1 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs border ${
+                                    isDraft
+                                        ? "bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100"
+                                        : "bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100"
+                                }`}
+                                title={`Click to toggle status (Currently ${isDraft ? "Draft" : "Published"})`}
+                            >
+                                {isTogglingStatus ? (
+                                    <FiLoader className="text-xs animate-spin" />
+                                ) : (
+                                    <span
+                                        className={`w-2 h-2 rounded-full ${
+                                            isDraft ? "bg-amber-500" : "bg-emerald-500 animate-pulse"
+                                        }`}
+                                    />
+                                )}
+                                <span>{isDraft ? "Draft" : "Published"}</span>
+                            </button>
+                        </div>
                         <p className="text-xs text-gray-500 mt-0.5">
                             Manage troubleshooting question flow for &quot;{activeSubcategoryTitle}&quot;.
                         </p>
@@ -234,7 +302,14 @@ export default function DecisionTreeBuilder({
                 </div>
 
                 {/* Questions List */}
-                {questions.length === 0 ? (
+                {isLoadingTree ? (
+                    <div className="flex flex-col items-center justify-center py-16 text-gray-400 space-y-3">
+                        <FiLoader className="text-3xl text-[#15803d] animate-spin" />
+                        <p className="text-sm font-semibold text-gray-600">
+                            Loading decision tree flow for &quot;{activeSubcategoryTitle}&quot;...
+                        </p>
+                    </div>
+                ) : questions.length === 0 ? (
                     <div className="text-center py-12 border-2 border-dashed border-gray-200 rounded-2xl text-gray-400 text-sm space-y-2">
                         <p className="font-semibold text-gray-500">
                             No decision tree created for &quot;{activeSubcategoryTitle}&quot; yet.

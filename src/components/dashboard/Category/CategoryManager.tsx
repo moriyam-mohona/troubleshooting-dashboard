@@ -9,6 +9,7 @@ import {
     useUpdateCategoryMutation,
     useDeleteCategoryMutation,
 } from "@/redux/features/categories/categoriesApi";
+import { useGetDecisionTreeBySubCategoryQuery } from "@/redux/features/decisionTree/decisionTreeApi";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
     CategoryItem,
@@ -16,6 +17,8 @@ import {
     Diagnosis,
     INITIAL_CATEGORIES,
     INITIAL_TREE_QUESTIONS,
+    extractTreeNodesFromResponse,
+    transformApiPayloadToTreeNodes,
 } from "./types";
 import CategorySidebar from "./CategorySidebar";
 import DecisionTreeBuilder from "./DecisionTreeBuilder";
@@ -218,6 +221,42 @@ export default function CategoryManager() {
         }
     }, [showCategoryForm, editingCategoryId, singleCategoryData]);
 
+    // Active Subcategory Object & ID for API calls
+    const activeSubcategoryObj = useMemo(() => {
+        const catToUse = currentCategoryWithDetails || selectedCategory;
+        if (!catToUse?.subcategories) return null;
+        return (
+            catToUse.subcategories.find((s) => {
+                if (typeof s === "string") return s === activeSubcategory;
+                return s.id === activeSubcategory || s.title === activeSubcategory;
+            }) || null
+        );
+    }, [currentCategoryWithDetails, selectedCategory, activeSubcategory]);
+
+    const activeSubcategoryId = useMemo(() => {
+        if (!activeSubcategoryObj) return activeSubcategory;
+        if (typeof activeSubcategoryObj === "string") return activeSubcategoryObj;
+        return activeSubcategoryObj.id || activeSubcategoryObj.title;
+    }, [activeSubcategoryObj, activeSubcategory]);
+
+    const isSubcategoryObjectId = !!activeSubcategoryId && /^[0-9a-fA-F]{24}$/.test(activeSubcategoryId);
+
+    // Query Decision Tree for active subcategory
+    const { data: decisionTreeResponse, isLoading: isDecisionTreeLoading } =
+        useGetDecisionTreeBySubCategoryQuery(activeSubcategoryId, {
+            skip: !isSubcategoryObjectId,
+        });
+
+    // Extract isDraft status for current subcategory decision tree
+    const isDraft = useMemo(() => {
+        if (!decisionTreeResponse?.data) return true;
+        const treeData = decisionTreeResponse.data;
+        if (typeof treeData.isDraft === "boolean") return treeData.isDraft;
+        if (typeof treeData.data?.isDraft === "boolean") return treeData.data.isDraft;
+        if (typeof treeData.status === "string") return treeData.status.toLowerCase() === "draft";
+        return true;
+    }, [decisionTreeResponse]);
+
     // Decision Tree Questions State per Subcategory (key: categoryId_subcategoryName)
     const [treeQuestions, setTreeQuestions] =
         useState<Record<string, TreeNode[]>>(INITIAL_TREE_QUESTIONS);
@@ -228,6 +267,21 @@ export default function CategoryManager() {
         : selectedCategory
         ? `${selectedCategory.id}_${activeSubcategory}`
         : "";
+
+    // Sync API decision tree response to local questions state
+    useEffect(() => {
+        if (decisionTreeResponse && treeKey) {
+            const rawApiNodes = extractTreeNodesFromResponse(decisionTreeResponse);
+            if (Array.isArray(rawApiNodes)) {
+                const transformedNodes = transformApiPayloadToTreeNodes(rawApiNodes);
+                setTreeQuestions((prev) => ({
+                    ...prev,
+                    [treeKey]: transformedNodes,
+                }));
+            }
+        }
+    }, [decisionTreeResponse, treeKey]);
+
     const questions = treeQuestions[treeKey] || [];
 
     // Handler: Select Category
@@ -589,6 +643,8 @@ export default function CategoryManager() {
                     activeSubcategory={activeSubcategory}
                     setActiveSubcategory={setActiveSubcategory}
                     questions={questions}
+                    isLoadingTree={isDecisionTreeLoading}
+                    isDraft={isDraft}
                     onEditCategory={handleEditCategory}
                     onDeleteCategory={handleDeleteCategory}
                     onAddQuestion={handleAddQuestion}
