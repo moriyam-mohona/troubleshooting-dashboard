@@ -22,7 +22,7 @@ export default function OverviewCards() {
             trendText: "vs last month",
         },
         {
-            title: "TOTAL QUESTIONS",
+            title: "TOTAL USER QUERIES",
             value: "26",
             icon: <FileTextOutlined />,
             trend: "↑ 3 this week",
