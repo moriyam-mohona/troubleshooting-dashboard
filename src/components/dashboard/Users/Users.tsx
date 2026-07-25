@@ -209,7 +209,7 @@ export default function Users() {
     ];
 
     const singleUserStatus = singleUser
-        ? getUserStatusLabel(singleUser.status, singleUser.isActive)
+        ? getUserStatusLabel(singleUser?.status, singleUser?.isActive)
         : "ACTIVE";
     const isSingleUserBlocked = singleUserStatus === "BLOCKED";
 
@@ -222,7 +222,7 @@ export default function Users() {
                     value={searchInput}
                     onChange={handleSearchChange}
                     prefix={<SearchOutlined className="text-slate-400 mr-2 text-lg" />}
-                    className="w-full sm:w-80 h-10 rounded-xl bg-slate-50 border-slate-200 focus:border-[#1B772B] focus:bg-white transition-all text-sm"
+                    className="w-full sm:w-80 h-10 rounded-xl bg-slate-50 border-slate-200 focus:border-primary focus:bg-white transition-all text-sm"
                     style={{
                         background: "#F8FAFC",
                         border: "1px solid #E2E8F0",
@@ -285,13 +285,13 @@ export default function Users() {
                         <div className="flex justify-between items-center mb-6">
                             <div className="flex items-center gap-4">
                                 <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white text-xl font-bold shrink-0">
-                                    {(singleUser.name || singleUser.email).slice(0, 2).toUpperCase()}
+                                    {(singleUser?.name || singleUser?.email).slice(0, 2).toUpperCase()}
                                 </div>
                                 <div>
                                     <h3 className="text-lg font-bold text-slate-800 m-0">
-                                        {singleUser.name || "N/A"}
+                                        {singleUser?.name || "N/A"}
                                     </h3>
-                                    <p className="text-sm text-slate-400 m-0">{singleUser.email}</p>
+                                    <p className="text-sm text-slate-400 m-0">{singleUser?.email}</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
@@ -305,7 +305,7 @@ export default function Users() {
                                     {singleUserStatus}
                                 </span>
                                 <button
-                                    onClick={() => handleToggleStatus(singleUser.id)}
+                                    onClick={() => handleToggleStatus(singleUser?.id)}
                                     disabled={isUpdatingStatus}
                                     className={`font-semibold text-xs px-4 py-2 rounded-lg border transition-colors cursor-pointer ${
                                         isSingleUserBlocked
@@ -329,7 +329,7 @@ export default function Users() {
                                         Email Address
                                     </span>
                                     <span className="text-sm font-bold text-slate-800 mt-0.5 block">
-                                        {singleUser.email}
+                                        {singleUser?.email}
                                     </span>
                                 </div>
                             </div>
@@ -345,7 +345,7 @@ export default function Users() {
                                         Role
                                     </span>
                                     <span className="text-sm font-bold text-slate-800 mt-0.5 block">
-                                        {singleUser.role}
+                                        {singleUser?.role}
                                     </span>
                                 </div>
                             </div>
@@ -361,8 +361,8 @@ export default function Users() {
                                         Last Login
                                     </span>
                                     <span className="text-sm font-bold text-slate-800 mt-0.5 block">
-                                        {singleUser.lastLogin
-                                            ? new Date(singleUser.lastLogin).toLocaleString("en-GB", {
+                                        {singleUser?.lastLogin
+                                            ? new Date(singleUser?.lastLogin).toLocaleString("en-GB", {
                                                   day: "numeric",
                                                   month: "short",
                                                   year: "numeric",
@@ -385,8 +385,8 @@ export default function Users() {
                                         Joined Date
                                     </span>
                                     <span className="text-sm font-bold text-slate-800 mt-0.5 block">
-                                        {singleUser.createdAt
-                                            ? new Date(singleUser.createdAt).toLocaleDateString("en-GB", {
+                                        {singleUser?.createdAt
+                                            ? new Date(singleUser?.createdAt).toLocaleDateString("en-GB", {
                                                   day: "numeric",
                                                   month: "short",
                                                   year: "numeric",

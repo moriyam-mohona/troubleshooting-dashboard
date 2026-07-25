@@ -142,7 +142,7 @@ export default function Questions() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     prefix={<SearchOutlined className="text-slate-400 mr-2 text-lg" />}
-                    className="w-full sm:w-80 h-10 rounded-xl bg-slate-50 border-slate-200 focus:border-[#1B772B] focus:bg-white transition-all text-sm"
+                    className="w-full sm:w-80 h-10 rounded-xl bg-slate-50 border-slate-200 focus:border-primary focus:bg-white transition-all text-sm"
                     style={{
                         background: "#F8FAFC",
                         border: "1px solid #E2E8F0",
@@ -196,7 +196,7 @@ export default function Questions() {
                                         onClick={() => handleSelectQuestion(q)}
                                         className={`bg-white rounded-2xl p-5 border cursor-pointer transition-all flex flex-col justify-between hover:shadow-[0_4px_20px_rgba(0,0,0,0.02)] ${
                                             selectedQuestion?.id === q.id
-                                                ? "border-[#1B772B] shadow-[0_4px_16px_rgba(27,119,43,0.04)]"
+                                                ? "border-primary shadow-[0_4px_16px_rgba(27,119,43,0.04)]"
                                                 : "border-slate-100"
                                         }`}
                                     >
@@ -350,7 +350,7 @@ export default function Questions() {
                                     placeholder="Type a helpful response.."
                                     value={replyText}
                                     onChange={(e) => setReplyText(e.target.value)}
-                                    className="w-full h-32 p-4 border border-slate-200 rounded-2xl outline-none focus:border-[#1B772B] focus:ring-2 focus:ring-[#1B772B]/10 resize-none text-sm text-slate-700 bg-slate-50/50 transition-all placeholder:text-slate-400"
+                                    className="w-full h-32 p-4 border border-slate-200 rounded-2xl outline-none focus:border-primary focus:ring-2 focus:ring-[#1B772B]/10 resize-none text-sm text-slate-700 bg-slate-50/50 transition-all placeholder:text-slate-400"
                                 />
                                 <button
                                     onClick={handleSendReply}
