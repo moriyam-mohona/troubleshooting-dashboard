@@ -39,6 +39,23 @@ const adminApi = baseApi.injectEndpoints({
             },
             invalidatesTags: ["user"],
         }),
+        getDashboardSummery: builder.query({
+            query: () => {
+                return {
+                    url: `/dashboard/summary`,
+                    method: "GET",
+                };
+            },
+        }),
+        getRecentActivities: builder.query({
+            query: (queryData) => {
+                const queryParams = createQueryParams(queryData);
+                return {
+                    url: `/dashboard/recent-activities${queryParams}`,
+                    method: "GET",
+                };
+            },
+        }),
     }),
 });
 
@@ -47,4 +64,6 @@ export const {
     useGetAllUsersQuery,
     useGetSingleUserQuery,
     useUpdateUserStatusMutation,
+    useGetDashboardSummeryQuery,
+    useGetRecentActivitiesQuery,
 } = adminApi;

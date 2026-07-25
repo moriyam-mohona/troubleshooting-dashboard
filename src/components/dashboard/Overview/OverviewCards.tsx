@@ -1,41 +1,73 @@
+"use client";
+
 import {
     UnorderedListOutlined,
     ApartmentOutlined,
     FileTextOutlined,
     TeamOutlined,
 } from "@ant-design/icons";
+import { Skeleton } from "antd";
+import { useGetDashboardSummeryQuery } from "@/redux/features/admin/adminApi";
 
 export default function OverviewCards() {
+    const { data: response, isLoading } = useGetDashboardSummeryQuery(undefined);
+    const summaryData = response?.data;
+
+    const categories = summaryData?.categories;
+    const subcategories = summaryData?.subcategories;
+    const userQueries = summaryData?.userQueries;
+    const users = summaryData?.users;
+
+    const formatTrend = (diff?: number) => {
+        if (diff === undefined || diff === null) return "0";
+        return diff >= 0 ? `↑ ${diff}` : `↓ ${Math.abs(diff)}`;
+    };
+
     const cardData = [
         {
             title: "TOTAL CATEGORY",
-            value: "8",
+            value: categories?.total ?? 0,
             icon: <UnorderedListOutlined />,
-            trend: "↑ 18%",
-            trendText: "vs last month",
+            trend: formatTrend(categories?.difference),
+            trendText: categories?.label ?? "vs last month",
         },
         {
             title: "TOTAL SUB CATEGORY",
-            value: "16",
+            value: subcategories?.total ?? 0,
             icon: <ApartmentOutlined />,
-            trend: "↑ 8%",
-            trendText: "vs last month",
+            trend: formatTrend(subcategories?.difference),
+            trendText: subcategories?.label ?? "vs last month",
         },
         {
             title: "TOTAL USER QUERIES",
-            value: "26",
+            value: userQueries?.total ?? 0,
             icon: <FileTextOutlined />,
-            trend: "↑ 3 this week",
-            trendText: "",
+            trend: formatTrend(userQueries?.difference),
+            trendText: userQueries?.label ?? "this week",
         },
         {
             title: "TOTAL USERS",
-            value: "26",
+            value: users?.total ?? 0,
             icon: <TeamOutlined />,
-            trend: "↑ 3 this week",
-            trendText: "",
+            trend: formatTrend(users?.difference),
+            trendText: users?.label ?? "this week",
         },
     ];
+
+    if (isLoading) {
+        return (
+            <>
+                {[1, 2, 3, 4].map((i) => (
+                    <div
+                        key={i}
+                        className="bg-white rounded-2xl p-6 border border-slate-100 flex flex-col justify-between h-44 shadow-[0_4px_20px_rgba(0,0,0,0.02)]"
+                    >
+                        <Skeleton active paragraph={{ rows: 2 }} title={true} />
+                    </div>
+                ))}
+            </>
+        );
+    }
 
     return (
         <>
@@ -76,3 +108,4 @@ export default function OverviewCards() {
         </>
     );
 }
+
