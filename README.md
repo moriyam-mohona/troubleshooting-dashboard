@@ -1,6 +1,6 @@
-# Train And Maintain - Super Admin Dashboard
+# Troubleshooting - Super Admin Dashboard
 
-A modern, high-performance, dark/light-themed **Super Admin Management Dashboard** for the **Train And Maintain** platform. Built with **Next.js 16 (App Router + Turbopack)**, **React 19**, **TypeScript**, **Ant Design 6**, **Tailwind CSS 4**, and **Redux Toolkit (RTK Query)**.
+A modern, high-performance, dark/light-themed **Super Admin Management Dashboard** for the **Troubleshooting** platform. Built with **Next.js 16 (App Router + Turbopack)**, **React 19**, **TypeScript**, **Ant Design 6**, **Tailwind CSS 4**, and **Redux Toolkit (RTK Query)**.
 
 This dashboard provides administrators with complete control over categories, interactive troubleshooting decision trees, user support query inboxes, user directory management, and system analytics.
 
@@ -9,12 +9,14 @@ This dashboard provides administrators with complete control over categories, in
 ## 🌟 Key Features
 
 ### 📊 1. Overview & Analytics (`/admin/overview`)
+
 - **Metric Summary Cards**: Real-time stats for Total Categories, Subcategories, User Queries, and Total Users with month-over-month and week-over-week trends.
 - **Category Usage Stats**: Visual distribution of the most frequently queried troubleshooting categories (`CategoriesThisWeek`).
 - **Recent Activities Log**: Infinite-scroll / paginated stream tracking latest support queries and subcategory updates (`RecentActivity`).
 - **Recently Joined Users**: Overview table showcasing new user sign-ups with quick user detail inspection (`RecentJoined`).
 
 ### 🌲 2. Category & Interactive Decision Tree Management (`/admin/category`)
+
 - **Category & Subcategory Hierarchy**: Interactive sidebar allowing administrators to create, update, search, and delete main categories and nested subcategories.
 - **Interactive Decision Tree Builder**:
   - Visual builder for constructing dynamic troubleshooting decision trees for subcategories.
@@ -23,17 +25,20 @@ This dashboard provides administrators with complete control over categories, in
   - Draft vs. Published status toggle per decision tree with live cache synchronization.
 
 ### 📥 3. Support Question Inbox (`/admin/questions`)
+
 - **User Query Inbox**: Filterable and searchable list of user-submitted diagnostic questions.
 - **Status Tracking**: Visual indicators for `PENDING` and `ANSWERED` user queries.
 - **Media Support**: Full-screen preview modal for user-attached diagnostic images.
 - **Interactive Admin Reply**: Direct response drawer allowing admins to answer user inquiries, immediately updating query status.
 
 ### 👥 4. User Directory & Account Controls (`/admin/users`)
+
 - **User Management Table**: Debounced real-time search, status filtering (`ACTIVE` / `BLOCKED`), and pagination.
 - **User Details Modal**: Deep-dive user profile viewer displaying email verification state, user role, joined date, and last login timestamp.
 - **Account Status Controls**: One-click Block / Unblock action toggles with instant RTK Query cache invalidation.
 
 ### ⚙️ 5. Security & Profile Settings (`/admin/settings`)
+
 - **Security Portal**: Account security management with password change forms powered by Zod schema validation.
 - **Role Enforcement**: Protected routes restricted exclusively to accounts with `SUPER_ADMIN` authority.
 
@@ -41,18 +46,18 @@ This dashboard provides administrators with complete control over categories, in
 
 ## 🚀 Tech Stack & Libraries
 
-| Layer | Technology |
-| :--- | :--- |
-| **Framework** | [Next.js 16](https://nextjs.org/) (App Router, Turbopack) |
-| **UI Library** | [React 19](https://react.dev/) |
-| **Language** | [TypeScript](https://www.typescriptlang.org/) |
-| **Design System** | [Ant Design 6](https://ant.design/) & [Tailwind CSS 4](https://tailwindcss.com/) |
-| **State Management** | [Redux Toolkit](https://redux-toolkit.js.org/) & [RTK Query](https://redux-toolkit.js.org/rtk-query/overview) |
-| **State Persistence** | [redux-persist](https://github.com/rt2zz/redux-persist) |
-| **Icons & Media** | `@ant-design/icons`, `react-icons` (Lu, Md, Tb) |
-| **Validation** | [Zod](https://zod.dev/) |
-| **Alerts & Modals** | [SweetAlert2](https://sweetalert2.github.io/) |
-| **Real-time & HTTP** | `socket.io-client`, `axios` |
+| Layer                 | Technology                                                                                                    |
+| :-------------------- | :------------------------------------------------------------------------------------------------------------ |
+| **Framework**         | [Next.js 16](https://nextjs.org/) (App Router, Turbopack)                                                     |
+| **UI Library**        | [React 19](https://react.dev/)                                                                                |
+| **Language**          | [TypeScript](https://www.typescriptlang.org/)                                                                 |
+| **Design System**     | [Ant Design 6](https://ant.design/) & [Tailwind CSS 4](https://tailwindcss.com/)                              |
+| **State Management**  | [Redux Toolkit](https://redux-toolkit.js.org/) & [RTK Query](https://redux-toolkit.js.org/rtk-query/overview) |
+| **State Persistence** | [redux-persist](https://github.com/rt2zz/redux-persist)                                                       |
+| **Icons & Media**     | `@ant-design/icons`, `react-icons` (Lu, Md, Tb)                                                               |
+| **Validation**        | [Zod](https://zod.dev/)                                                                                       |
+| **Alerts & Modals**   | [SweetAlert2](https://sweetalert2.github.io/)                                                                 |
+| **Real-time & HTTP**  | `socket.io-client`, `axios`                                                                                   |
 
 ---
 
@@ -117,6 +122,7 @@ NEXT_PUBLIC_API_URL=https://troubleshooting-backend.smtsigma.com/api/v1
 ## 💻 Getting Started
 
 ### Prerequisites
+
 - **Node.js**: `v20.x` or higher
 - **Package Manager**: `npm`
 
