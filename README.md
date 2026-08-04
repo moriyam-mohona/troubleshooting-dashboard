@@ -1,125 +1,165 @@
-# Train And Maintain
+# Train And Maintain - Super Admin Dashboard
 
-A dark-themed, Next.js-based admin dashboard for managing users, documents, project folders, gallery media, submissions, districts, petitions, collectors, and settings.
+A modern, high-performance, dark/light-themed **Super Admin Management Dashboard** for the **Train And Maintain** platform. Built with **Next.js 16 (App Router + Turbopack)**, **React 19**, **TypeScript**, **Ant Design 6**, **Tailwind CSS 4**, and **Redux Toolkit (RTK Query)**.
 
-The current implementation focuses on a polished admin experience with reusable Ant Design components, responsive layouts, and nested detail flows for document and gallery management.
+This dashboard provides administrators with complete control over categories, interactive troubleshooting decision trees, user support query inboxes, user directory management, and system analytics.
 
-## Highlights
+---
 
-- Dark UI system with shared theme tokens and global CSS variables
-- User management list with status tags and conditional actions
-- User detail page with editable client information
-- Document management with upload, preview, and delete confirmation flows
-- Project gallery management with folder creation, rename, delete, and nested media views
-- Media detail screens for photos and videos with edit/delete actions
-- Responsive layouts across dashboard and detail pages
-- Next.js App Router structure with localized dashboard and auth layouts
+## 🌟 Key Features
 
-## Tech Stack
+### 📊 1. Overview & Analytics (`/admin/overview`)
+- **Metric Summary Cards**: Real-time stats for Total Categories, Subcategories, User Queries, and Total Users with month-over-month and week-over-week trends.
+- **Category Usage Stats**: Visual distribution of the most frequently queried troubleshooting categories (`CategoriesThisWeek`).
+- **Recent Activities Log**: Infinite-scroll / paginated stream tracking latest support queries and subcategory updates (`RecentActivity`).
+- **Recently Joined Users**: Overview table showcasing new user sign-ups with quick user detail inspection (`RecentJoined`).
 
-- Next.js 16
-- React 19
-- TypeScript
-- Ant Design
-- Redux Toolkit and RTK Query
-- Tailwind CSS 4
-- Zod
-- Recharts
-- redux-persist
+### 🌲 2. Category & Interactive Decision Tree Management (`/admin/category`)
+- **Category & Subcategory Hierarchy**: Interactive sidebar allowing administrators to create, update, search, and delete main categories and nested subcategories.
+- **Interactive Decision Tree Builder**:
+  - Visual builder for constructing dynamic troubleshooting decision trees for subcategories.
+  - Multi-level binary (Yes / No) branching question nodes.
+  - Custom Diagnosis outcomes with detailed breakdown ("What's Happening" and "Recommended Fix").
+  - Draft vs. Published status toggle per decision tree with live cache synchronization.
 
-## Project Structure
+### 📥 3. Support Question Inbox (`/admin/questions`)
+- **User Query Inbox**: Filterable and searchable list of user-submitted diagnostic questions.
+- **Status Tracking**: Visual indicators for `PENDING` and `ANSWERED` user queries.
+- **Media Support**: Full-screen preview modal for user-attached diagnostic images.
+- **Interactive Admin Reply**: Direct response drawer allowing admins to answer user inquiries, immediately updating query status.
 
-- `src/app/(auth)` - authentication layout and flows
-- `src/app/(main)` - public/auth-related pages
-- `src/app/(dashboard)` - dashboard layout and admin routes
-- `src/components/dashboard` - dashboard feature components
-- `src/components/ui` - shared UI primitives
-- `src/config` - theme configuration
-- `src/lib` - helpers, schemas, and cookies
-- `src/redux` - store, API slices, and hooks
-- `src/utils` - utility helpers
+### 👥 4. User Directory & Account Controls (`/admin/users`)
+- **User Management Table**: Debounced real-time search, status filtering (`ACTIVE` / `BLOCKED`), and pagination.
+- **User Details Modal**: Deep-dive user profile viewer displaying email verification state, user role, joined date, and last login timestamp.
+- **Account Status Controls**: One-click Block / Unblock action toggles with instant RTK Query cache invalidation.
 
-## Current Dashboard Scope
+### ⚙️ 5. Security & Profile Settings (`/admin/settings`)
+- **Security Portal**: Account security management with password change forms powered by Zod schema validation.
+- **Role Enforcement**: Protected routes restricted exclusively to accounts with `SUPER_ADMIN` authority.
 
-### User Management
+---
 
-- User list page with search and status filtering
-- Status badges for `ACTIVE` and `BLOCKED`
-- Conditional action buttons for block/unblock behavior
-- Dynamic user detail page at `/admin/user/[id]`
-- Edit client info modal
+## 🚀 Tech Stack & Libraries
 
-### Documents
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | [Next.js 16](https://nextjs.org/) (App Router, Turbopack) |
+| **UI Library** | [React 19](https://react.dev/) |
+| **Language** | [TypeScript](https://www.typescriptlang.org/) |
+| **Design System** | [Ant Design 6](https://ant.design/) & [Tailwind CSS 4](https://tailwindcss.com/) |
+| **State Management** | [Redux Toolkit](https://redux-toolkit.js.org/) & [RTK Query](https://redux-toolkit.js.org/rtk-query/overview) |
+| **State Persistence** | [redux-persist](https://github.com/rt2zz/redux-persist) |
+| **Icons & Media** | `@ant-design/icons`, `react-icons` (Lu, Md, Tb) |
+| **Validation** | [Zod](https://zod.dev/) |
+| **Alerts & Modals** | [SweetAlert2](https://sweetalert2.github.io/) |
+| **Real-time & HTTP** | `socket.io-client`, `axios` |
 
-- Documents tab with a dedicated component
-- Upload document modal with title and file input
-- Delete confirmation modal using the dark modal style
-- Document detail route at `/admin/user/[id]/document/[docId]`
+---
 
-### Project Gallery
+## 📂 Project Architecture
 
-- Folder-based gallery view
-- Create folder modal with folder name input
-- Rename and delete folder actions
-- Folder detail route at `/admin/user/[id]/gallery/[folderId]`
-- Nested photo/video media views
-- Media detail modal with edit and delete actions
+```
+troubleshooting-dashboard/
+├── public/                     # Static assets (logo, favicon)
+├── src/
+│   ├── app/                    # Next.js App Router Structure
+│   │   ├── (auth)/             # Authentication Layout (Login)
+│   │   ├── (dashboard)/        # Protected Super Admin Dashboard Layout & Pages
+│   │   │   ├── admin/
+│   │   │   │   ├── category/   # Category & Decision Tree Builder page
+│   │   │   │   ├── overview/   # Analytics & Dashboard Overview page
+│   │   │   │   ├── questions/  # Question Inbox page
+│   │   │   │   ├── settings/   # Security Settings page
+│   │   │   │   └── users/      # User Directory page
+│   │   │   └── components/     # Topbar & Sidebar layout components
+│   │   └── (main)/             # Password Reset & Email Verification flows
+│   ├── components/             # Reusable UI & Feature Components
+│   │   ├── auth/               # LoginForm, VerifyCodeForm, SetPasswordForm
+│   │   ├── dashboard/          # Feature components (Category, Overview, Questions, Settings, Users)
+│   │   ├── providers/          # AntdProvider & theme wrappers
+│   │   └── ui/                 # Reusable primitives (AuthMedia, Input)
+│   ├── config/                 # Theme tokens & Ant Design styling overrides (antdTheme.ts)
+│   ├── hooks/                  # Custom hooks (useDebounce, useRefreshTokenExpirationMonitor)
+│   ├── lib/                    # Helpers, Zod schemas, token decoding, cookie client, socket config
+│   ├── redux/                  # Centralized Redux Store & RTK Query Slices
+│   │   ├── api/                # baseApi setup with refresh token interceptor
+│   │   ├── features/           # API slices (adminApi, authApi, categoriesApi, decisionTreeApi, userQuestionApi)
+│   │   └── store.ts            # Configured Redux Store & Redux Persist setup
+│   └── utils/                  # Environment config, error formatters, URL query builders
+├── .env.local                  # Environment variables
+├── next.config.ts              # Next.js configuration
+├── package.json                # Project dependencies & scripts
+└── tsconfig.json               # TypeScript configuration
+```
 
-### Other Dashboard Areas
+---
 
-- Overview
-- Collectors
-- Districts
-- Petitions
-- Submissions
-- Validation reports
-- Settings
+## 🔒 Authentication & API Integration
 
-## Local Development
+- **Base API**: Centralized RTK Query slice (`baseApi.ts`) targeting the REST API backend (`NEXT_PUBLIC_API_URL`).
+- **Bearer Token Authorization**: Automatically attaches the access token stored in Redux to request headers.
+- **Automatic Token Refresh**: Built-in `baseQueryWithRefreshToken` interceptor catches `401 Unauthorized` responses, automatically calls `/auth/refresh-token`, updates the access token, and retries the original request seamlessly.
+- **Session Expiration Guard**: Automatically triggers SweetAlert notifications when session refresh fails and monitors refresh token expiration via `useRefreshTokenExpirationMonitor`.
+- **Role Protection**: `DashboardLayout` decodes JWT claims to restrict access strictly to `SUPER_ADMIN` users, redirecting unauthorized traffic to `/`.
+
+---
+
+## 🛠️ Environment Configuration
+
+Create a `.env.local` file in the root directory:
+
+```env
+NEXT_PUBLIC_API_URL=https://troubleshooting-backend.smtsigma.com/api/v1
+```
+
+---
+
+## 💻 Getting Started
 
 ### Prerequisites
+- **Node.js**: `v20.x` or higher
+- **Package Manager**: `npm`
 
-- Node.js 20 or newer
-- npm
-
-### Install
+### Installation
 
 ```bash
+# Clone the repository
+git clone https://github.com/moriyam-mohona/troubleshooting-dashboard.git
+
+# Navigate to the directory
+cd troubleshooting-dashboard
+
+# Install dependencies
 npm install
 ```
 
-### Run the app
+### Running Locally
 
 ```bash
+# Start Next.js development server with Turbopack on port 3010
 npm run dev
 ```
 
-The development server runs on `http://localhost:3010`.
+The application will be accessible at `http://localhost:3010`.
 
-### Build for production
+### Production Build
 
 ```bash
+# Build for production
 npm run build
-```
 
-### Start production server
-
-```bash
+# Start production server
 npm run start
 ```
 
-### Lint
+### Code Quality & Linting
 
 ```bash
 npm run lint
 ```
 
-## Notes
+---
 
-- The dashboard uses a dark visual system by default.
-- Several gallery and document flows are currently client-side driven and can be connected to an API later.
-- Route pages are built with the Next.js App Router and nested layouts.
+## 📄 License
 
-## License
-
-Proprietary software for internal or client use.
+Proprietary software developed for internal and client administration use. All rights reserved.
